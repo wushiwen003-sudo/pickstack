@@ -16,7 +16,7 @@
 
 | 库 | 表数 | 总行数 | 库文件 |
 |---|---:|---:|---|
-| `data/pickstack.db` | 27 | 11,906 | 43,511,808 字节（41.5 MiB） |
+| `data/pickstack.db` | 31 | 12,808 | 43,556,864 字节（41.5 MiB） |
 
 | 表 | 行数 | 来源 | 表 | 行数 | 来源 |
 |---|---:|---|---|---:|---|
@@ -29,8 +29,13 @@
 | `motions` | 100 | 抓取 | `plays` | 52 | 抓取 |
 | `aso_patterns` | 22 | 抓取 | `docs` | 23 | 抓取 |
 | `waves` | **229** | **自研** | `notebooks` | **59** | **自研** |
+| `github_repos` | **228** | **自采** | `appstore_apps` | **581** | **自采** |
+| `appstore_charts` | **299** | **自采** | `play_apps` | **250** | **自采** |
+| `play_charts` | **1,063** | **自采** | `meta_ads` | **97** | **自采** |
+| `ext_products` | **589** | **榜单 md** | `web_products` | **162** | **榜单 md** |
+| `hot_products` | **14** | **榜单 md** | `directions` | **90** | **榜单 md** |
 
-**工具数：32**（`server/tools.py` 的 `TOOL_NAMES`，`len()` 实测 32，`TOOLS` 同样 32 条）。
+**工具数：40**（`server/tools.py` 的 `TOOL_NAMES`，`len()` 实测 40，`TOOLS` 同样 40 条）。
 
 > ⚠️ **域名 `pickstack.dev` 尚未验证可用**。`config/brand.json` 与 `skill/` 里写的是
 > 期望中的线上地址，**本仓库从未部署过**，沙箱内 DNS 解析结果不可信。
@@ -94,7 +99,7 @@ curl -s http://127.0.0.1:8787/api/appdb2/home                # App 库数据接�
 
 | 模式 | 行为 |
 |---|---|
-| `open`（默认） | 36 个工具全部开放，无登录、无配额、无 API Key |
+| `open`（默认） | 40 个工具全部开放，无登录、无配额、无 API Key |
 | `key` | 需自行签发 `data/keys.json`（该文件已在 `.gitignore` 里） |
 | `phone` | 手机号验证码登录签发 Key（`/api/key/*`） |
 
@@ -125,13 +130,13 @@ curl -s http://127.0.0.1:8787/api/appdb2/home                # App 库数据接�
                 ▼                           ▼
    ┌─────────────────────────┐   ┌──────────────────────────┐
    │ 工具层 server/tools.py   │   │ 数据层 server/data_layer.py│
-   │ 36 个工具 + 格式化输出    │   │ libs_layer.py（垂类库）   │
+   │ 40 个工具 + 格式化输出    │   │ libs_layer.py（垂类库）   │
    └───────────┬─────────────┘   └────────────┬─────────────┘
                └──────────────┬───────────────┘
                               ▼
                 ┌───────────────────────────┐
                 │  data/pickstack.db  (SQLite)│
-                │  27 张表 / 11,906 行       │
+                │  31 张表 / 12,808 行       │
                 └─────────────▲─────────────┘
                               │ 入库
         ┌─────────────────────┴──────────────────────────┐
@@ -163,10 +168,14 @@ curl -s http://127.0.0.1:8787/api/appdb2/home                # App 库数据接�
 |---|---|---|
 | **赛道 `waves`** | 229 条 | `scripts/build_waves.py`，从 `apps` 全量 2,923 行自己算：左右邻接熵 + PMI 挖中文短语词表 → 概念层次聚类（Jaccard）→ tidset Apriori 挖闭合频繁项集做种子 → 贪心分配 + 画像余弦合并 → 孤立 App 归簇。赛道名由簇内高频词生成 |
 | **研究员笔记 `notebooks`** | 59 篇 / 9 个 domain（paywall 9、ui 8、growth 8、pricing 7、onboarding 7、aso 7、ads 7、motion 4、preflight 2） | `scripts/build_notebooks.py` 从库内真实数据生成，每篇 = 结论 + 数据证据 + 出处 + 局限，可被 SQL 复查 |
-| **采集管线 `collector/`** | 一次 smoke 实测落盘 2,471 行 JSONL | App Store（iTunes Search API + RSS 榜单）、Google Play、Meta 广告资料库、GitHub 公开 Search API 四个源 |
+| **采集管线 `collector/`** | 一次实测落盘 2,518 行 JSONL | App Store（iTunes Search API + RSS 榜单）、Google Play、Meta 广告资料库、GitHub 公开 Search API 四个源 |
 
-> 采集管线的落盘（`data/raw/self/`）由 `scripts/imp_self.py` 导入 SQLite（6 张表 / 2,471 行），
+> 采集管线的落盘（`data/raw/self/`）由 `scripts/imp_self.py` 导入 SQLite（6 张表 / 2,518 行），
 > 工具层通过 `search_github` / `get_github_repo` / `search_store_charts` / `search_meta_ads` 查询。
+> 榜单 md（`data/raw/md/`）由 `scripts/imp_md.py` 解析入库（4 张表 / 855 行），
+> 工具层通过 `search_ext_products` / `search_web_products` / `search_hot_products` / `search_directions` 查询。
+> `search_meta_ads` 的条数远少于在 Meta 上直接搜：采集时按广告主主页剔掉了蹭词竞品广告
+> （Meta 搜索是关键词乱序匹配，不剔的话一半以上是别家广告），口径见 `docs/DATA_PROVENANCE.md`。
 > `data/raw/` 整段被 gitignore，clone 后没有底料，需要自己跑 `collector/` 重新采。
 
 ### 4.2 抓取自原站 stringers.io（`scripts/fetch_*.py`）
@@ -223,7 +232,7 @@ Google / TikTok / Apple 广告数据。
 pickstack/
 ├── server/            后端：HTTP 服务 + 数据层 + 工具层（纯标准库）
 │   ├── app.py           路由：静态站 / /api/tools / /api/call / /api/appdb2/*
-│   ├── tools.py         36 个工具的实现 + JSON schema + 分发
+│   ├── tools.py         40 个工具的实现 + JSON schema + 分发
 │   ├── mcp_tools.py     兼容 shim（历史名，工具已迁到 tools.py）
 │   ├── data_layer.py    App 库查询
 │   ├── libs_layer.py    垂类库（赛道 / 风格 / 动效 / 流程 / 广告 / ASO / 品牌）查询

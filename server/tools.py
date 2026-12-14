@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""工具层：36 个工具，纯函数实现（REST API / CLI / Skill 共用）。
+"""工具层：40 个工具，纯函数实现（REST API / CLI / Skill 共用）。
 
 open 模式下全部开放；key / phone 模式下 KEY_ONLY 里的工具需要 Key。
 每个工具返回一段给 AI 读的纯文本（Markdown），与原站一致：
@@ -10,6 +10,8 @@ open 模式下全部开放；key / phone 模式下 KEY_ONLY 里的工具需要 K
   libs  (LibsLayer)   垂类库：styles / motions / flows / ads / aso / brands / skills / waves
                       自采库：github_repos / appstore_apps / appstore_charts /
                               play_apps / play_charts / meta_ads（scripts/imp_self.py 导入）
+                      榜单库：ext_products / web_products / hot_products / directions
+                              （scripts/imp_md.py 从榜单 md 解析）
 """
 import json
 import re
@@ -99,12 +101,37 @@ TOOLS = [
                                                    'date': {'type': 'string', 'description': 'YYYY-MM-DD；不传取最新一天'},
                                                    'app_id': {'type': 'string', 'description': '查某个 App 在各榜单的名次'},
                                                    'limit': {'type': 'integer'}}}},
-    {'name': 'search_meta_ads', 'description': 'Meta 广告资料库公开搜索结果（自采）：正在投的广告、投放天数、广告主、落地页。可按广告主 / 关键词 / 最短连投天数筛。',
+    {'name': 'search_meta_ads', 'description': 'Meta 广告资料库公开搜索结果（自采）：正在投的广告、投放天数、广告主、落地页。可按广告主 / 关键词 / 最短连投天数筛。注意口径：只收广告主主页与搜索词对得上的广告，蹭词竞品已在采集时剔除，所以条数远少于在 Meta 上直接搜。',
      'inputSchema': {'type': 'object', 'properties': {'q': {'type': 'string', 'description': '搜广告文案 / 广告主 / 落地页'},
                                                    'advertiser': {'type': 'string'},
                                                    'days_min': {'type': 'integer', 'description': '最短连投天数'},
                                                    'limit': {'type': 'integer'}}}},
-    {'name': 'query_sql', 'description': '对全部库跑一条只读 SQL（需 Key）。表：apps / plays / styles / motions / flows / flow_screens / ads / ad_plays / aso_apps / brands / design_skills / waves / github_repos / appstore_apps / appstore_charts / play_apps / play_charts / meta_ads。',
+    {'name': 'search_ext_products', 'description': 'Chrome 插件榜单：589 个在涨的插件，每条带原站的跟进评级（S 现在就动手 → E 别碰）、可见度（多少人知道）、打法标签、为什么涨、怎么跟。可按评级 / 标签 / 关键词 / 最低用户数筛。',
+     'inputSchema': {'type': 'object', 'properties': {'q': {'type': 'string', 'description': '搜插件名 / 为什么涨 / 怎么跟（正则）'},
+                                                   'grade': {'type': 'string', 'enum': ['S', 'A', 'B', 'C', 'D', 'E'], 'description': '跟进评级'},
+                                                   'tag': {'type': 'string', 'description': '打法标签：分发打法 / 产品本身 / 时机或平台事件 / 靠资源 / 没跑出来'},
+                                                   'users_min': {'type': 'integer', 'description': '最低用户数'},
+                                                   'sort': {'type': 'string', 'enum': ['rank', 'users', 'rating'], 'description': '默认 rank（原站顺序）'},
+                                                   'limit': {'type': 'integer'}, 'offset': {'type': 'integer'}}}},
+    {'name': 'search_web_products', 'description': '在涨的网站榜单：162 个全球排名在爬升的网站，每条带跟进评级、可见度、域名、当前与 90 天前的 Tranco 全球排名、为什么涨、怎么跟。可按评级 / 标签 / 关键词筛。',
+     'inputSchema': {'type': 'object', 'properties': {'q': {'type': 'string', 'description': '搜站名 / 域名 / 为什么涨 / 怎么跟（正则）'},
+                                                   'grade': {'type': 'string', 'enum': ['S', 'A', 'B', 'C', 'D', 'E']},
+                                                   'tag': {'type': 'string'},
+                                                   'sort': {'type': 'string', 'enum': ['rank', 'rank_now', 'climb'], 'description': 'climb = 90 天内爬升幅度最大'},
+                                                   'limit': {'type': 'integer'}, 'offset': {'type': 'integer'}}}},
+    {'name': 'search_hot_products', 'description': '爆款单品榜：眼下数据正在爆、对小团队有机会的单个产品，每条带月收入与口径（实收 = 支付平台校验，估 = 第三方推算，两者不可混排）、为什么能赚。可按是否下过榜 / 口径 / 关键词筛。',
+     'inputSchema': {'type': 'object', 'properties': {'q': {'type': 'string', 'description': '搜产品名 / 简介 / 原因（正则）'},
+                                                   'rev_basis': {'type': 'string', 'enum': ['实收', '估'], 'description': '只事实收或只事估算'},
+                                                   'include_off_chart': {'type': 'boolean', 'description': '是否包含「下过榜的」（已凉了的），默认不含'},
+                                                   'limit': {'type': 'integer'}}}},
+    {'name': 'search_directions', 'description': '全部方向榜：90 个「给谁做什么」的立项方向，按原站评级分段（S 正在爆发 → E 不太靠谱），每条带月收入或 GitHub star 数与口径。这批已停止更新，数字停在 2026-11-12。',
+     'inputSchema': {'type': 'object', 'properties': {'q': {'type': 'string', 'description': '搜方向标题（正则）'},
+                                                   'grade': {'type': 'string', 'enum': ['S', 'A', 'B', 'C', 'D', 'E']},
+                                                   'rev_basis': {'type': 'string', 'enum': ['实收', '估', '粗估']},
+                                                   'rev_min': {'type': 'integer', 'description': '最低月收入（美元）'},
+                                                   'sort': {'type': 'string', 'enum': ['grade', 'rev'], 'description': '默认 grade（原站分段顺序）'},
+                                                   'limit': {'type': 'integer'}, 'offset': {'type': 'integer'}}}},
+    {'name': 'query_sql', 'description': '对全部库跑一条只读 SQL（需 Key）。表：apps / plays / styles / motions / flows / flow_screens / ads / ad_plays / aso_apps / brands / design_skills / waves / github_repos / appstore_apps / appstore_charts / play_apps / play_charts / meta_ads / ext_products / web_products / hot_products / directions。',
      'inputSchema': {'type': 'object', 'properties': {'sql': {'type': 'string'}}, 'required': ['sql']}},
     {'name': 'research_app', 'description': '对一个 App 发起深度调研：档案 + 竞品 + 引导拆解 + 商店页 + 广告打法，产出完整拆解（需 Key）。',
      'inputSchema': {'type': 'object', 'properties': {'key': {'type': 'string'}}, 'required': ['key']}},
@@ -1179,6 +1206,21 @@ def _t_libs_overview(a, data, brand, origin, libs):
             out.append('- %s：%s' % (label, fmt_num(libs.count(t))))
     else:
         out += ['', '自采库未接入（跑 python3 scripts/imp_self.py 导入 data/raw/self/）。']
+
+    # 榜单库（imp_md.py）：4 个原本只有静态 md 的榜单页。同理，表不在就如实说未接入。
+    md_names = (
+        ('ext_products', 'Chrome 插件榜'),
+        ('web_products', '在涨的网站榜'),
+        ('hot_products', '爆款单品榜'),
+        ('directions', '全部方向榜（已停更）'),
+    )
+    md_have = [(t, label) for t, label in md_names if libs.has(t)]
+    if md_have:
+        out += ['', '## 榜单库（榜单 md 解析）', '']
+        for t, label in md_have:
+            out.append('- %s：%s' % (label, fmt_num(libs.count(t))))
+    else:
+        out += ['', '榜单库未接入（跑 python3 scripts/imp_md.py 导入 data/raw/md/）。']
     return '\n'.join(out)
 
 
@@ -1348,7 +1390,7 @@ def _t_search_store_charts(a, data, brand, origin, libs):
 
 
 def _t_search_meta_ads(a, data, brand, origin, libs):
-    """Meta 广告资料库公开搜索结果（collector 自采，50 条）。"""
+    """Meta 广告资料库公开搜索结果（collector 自采）。"""
     if libs is None or not libs.has('meta_ads'):
         return _no_self()
     limit = int(a.get('limit') or 10)
@@ -1380,11 +1422,19 @@ def _t_search_meta_ads(a, data, brand, origin, libs):
         return '没有匹配的广告。'
     page = rows[:limit]
     lines = ['Meta 广告资料库（自采，公开搜索页）· 共 %d 条 · 连投天数是采集当时的值'
-             % len(rows), '']
+             % len(rows),
+             # 口径必须写在结果里：这个库只收「广告主主页与搜索词对得上」的广告，
+             # 蹭词竞品广告在采集时已剔除（明细见 data/raw/self/meta_rejected.json）。
+             # 不写清楚的话，agent 会把「Meta 上搜 Duolingo 的广告」理解成全量。
+             '口径：只收广告主主页与搜索词对得上的广告；蹭词竞品已在采集时剔除。',
+             '']
     for i, r in enumerate(page, 1):
-        lines.append('%d. %s — 连投 %s 天 · %s · %s'
+        # 合作广告（"Dropbox with xxx"）的投放主体仍是品牌自己，但素材是网红做的，
+        # 标出来免得 agent 当成品牌自投的官方素材。
+        coop = ' · 合作广告' if ' with ' in (r['advertiser'] or '') else ''
+        lines.append('%d. %s — 连投 %s 天 · %s · %s%s'
                      % (i, r['advertiser'] or '未知广告主', r['running_days'] or '–',
-                        r['status'] or '–', r['media_type'] or '–'))
+                        r['status'] or '–', r['media_type'] or '–', coop))
         if r['ad_copy']:
             try:
                 cp = json.loads(r['ad_copy'])
@@ -1400,8 +1450,378 @@ def _t_search_meta_ads(a, data, brand, origin, libs):
                     lines.append('   落地页：%s' % str(lp[0])[:160])
             except (ValueError, TypeError):
                 pass
+        if r['page_url']:
+            lines.append('   广告主主页：%s' % r['page_url'])
         lines.append('   %s' % r['detail_url'])
     return '\n'.join(lines)
+
+
+# ------------------------------------------------------------------ 榜单库（imp_md.py）
+
+def _no_md():
+    return ('榜单库未接入（数据库缺 ext_products / web_products 等表）。'
+            '先跑 python3 scripts/imp_md.py 导入 data/raw/md/ 下的榜单 md。')
+
+
+GRADES = ('S', 'A', 'B', 'C', 'D', 'E')
+GRADE_ZH = {
+    'S': '现在就值得动手', 'A': '值得跟，有一两处要赌', 'B': '可以试，有明显短板',
+    'C': '能学到东西，跟进不太划算', 'D': '了解一下就行', 'E': '别碰',
+}
+
+
+def _grade_note(grade):
+    return '%s（%s）' % (grade, GRADE_ZH.get(grade, ''))
+
+
+def _regex_filter(rows, q, fields):
+    """按正则过滤。q 为空则原样返回。
+
+    用 Python 侧正则而不是 SQL LIKE：用户传的可能是正则，LIKE 会当字面量漏结果
+    （与 libs_layer.grep 同一个坑）。
+    """
+    q = (q or '').strip()
+    if not q:
+        return rows
+    try:
+        rx = re.compile(q, re.I)
+    except re.error as e:
+        return None, '正则有误：%s' % e
+    return [r for r in rows if any(r[f] and rx.search(r[f]) for f in fields)]
+
+
+def _tags_of(r):
+    try:
+        v = json.loads(r['tags'] or '[]')
+        return v if isinstance(v, list) else []
+    except (ValueError, TypeError):
+        return []
+
+
+def _grade_dist(libs, table):
+    """某张榜单表的实际等级分布，形如「S 5 / A 7 / B 24」。取不到就返回空 dict。"""
+    try:
+        rows = libs.q('SELECT grade, COUNT(*) AS n FROM %s GROUP BY grade' % table, ())
+    except Exception:  # noqa: BLE001
+        return {}
+    return {r['grade']: r['n'] for r in rows if r['grade']}
+
+
+def _md_empty(libs, table, noun, grade=None, extra=''):
+    """榜单工具的空结果提示。
+
+    只说「没有匹配的 X」会让人以为整张榜是空的 —— 实际最常见的原因是筛了本榜
+    不存在的等级（比如 Chrome 插件榜最高只到 A，筛 S 必然 0 条）。所以带上真实
+    等级分布，让 agent 能直接改参数重试，而不是回一句「没找到」。
+    """
+    d = _grade_dist(libs, table)
+    if not d:
+        return ('没有匹配的%s。%s' % (noun, extra)).rstrip()
+    dist = ' / '.join('%s %d' % (g, d[g]) for g in GRADES if g in d)
+    if grade and grade not in d:
+        return ('%s榜里没有 %s 级（本榜最高 %s）。实际等级分布：%s。%s'
+                % (noun, grade, min(d, key=lambda g: GRADES.index(g) if g in GRADES else 99),
+                   dist, extra)).rstrip()
+    return ('没有匹配的%s。本榜等级分布：%s。%s' % (noun, dist, extra)).rstrip()
+
+
+def _t_search_ext_products(a, data, brand, origin, libs):
+    """Chrome 插件榜单（ext_index.md 导入）。"""
+    if libs is None or not libs.has('ext_products'):
+        return _no_md()
+    grade = (a.get('grade') or '').strip().upper()
+    if grade and grade not in GRADES:
+        return 'grade 只能是 S / A / B / C / D / E，收到「%s」。' % a.get('grade')
+    sort = a.get('sort') or 'rank'
+    if sort not in ('rank', 'users', 'rating'):
+        return 'sort 只能是 rank / users / rating，收到「%s」。' % sort
+    tag = (a.get('tag') or '').strip()
+    if tag and tag not in ('分发打法', '产品本身', '时机或平台事件', '靠资源', '没跑出来'):
+        return ('tag 只能是 分发打法 / 产品本身 / 时机或平台事件 / 靠资源 / 没跑出来，'
+                '收到「%s」。' % tag)
+
+    where, args = [], []
+    if grade:
+        where.append('grade = ?')
+        args.append(grade)
+    if a.get('users_min'):
+        where.append('users >= ?')
+        args.append(int(a['users_min']))
+    sql = 'SELECT * FROM ext_products'
+    if where:
+        sql += ' WHERE ' + ' AND '.join(where)
+    order = {'rank': 'rank', 'users': 'users DESC, rank', 'rating': 'rating DESC, rank'}[sort]
+    try:
+        rows = libs.q(sql + ' ORDER BY ' + order, tuple(args))
+    except Exception as e:  # noqa: BLE001
+        return '查询失败：%s' % e
+
+    res = _regex_filter(rows, a.get('q'), ('name', 'why', 'how_to_follow', 'author'))
+    if isinstance(res, tuple):
+        return res[1]
+    rows = res
+    if tag:
+        rows = [r for r in rows if tag in _tags_of(r)]
+    if not rows:
+        return _md_empty(libs, 'ext_products', '插件', grade,
+                         '去掉 grade / q / users_min / tag 再试。')
+
+    limit = int(a.get('limit') or 10)
+    offset = int(a.get('offset') or 0)
+    page = rows[offset:offset + limit]
+    if not page:
+        # offset 越界：不能输出「第 N–N-1 条」这种自相矛盾的范围。
+        return ('命中 %d 条，但 offset=%d 已经越过末尾（最后一页从 offset=%d 开始）。'
+                % (len(rows), offset, max(0, ((len(rows) - 1) // limit) * limit)))
+    out = ['Chrome 插件榜 · 命中 %d 条 · 第 %d–%d 条'
+           % (len(rows), offset + 1, offset + len(page)),
+           '评级含义：' + ' / '.join('%s=%s' % (g, GRADE_ZH[g]) for g in GRADES),
+           '可见度：还没什么人知道 > 小圈子里在传 > 已公开（知道的人越少越有机会）',
+           '']
+    for r in page:
+        tags = _tags_of(r)
+        out.append('%d. [%s] %s' % (r['rank'], _grade_note(r['grade']), r['name']))
+        meta = []
+        if r['visibility']:
+            meta.append(r['visibility'])
+        if tags:
+            meta.append(' / '.join(tags))
+        out.append('   %s' % ' · '.join(meta))
+        stat = []
+        if r['author']:
+            stat.append(r['author'])
+        if r['users'] is not None:
+            stat.append('%s 用户' % fmt_num(r['users']))
+        if r['rating'] is not None:
+            stat.append('评分 %.1f（%s）' % (r['rating'], fmt_num(r['rating_count'] or 0)))
+        if stat:
+            out.append('   %s' % ' · '.join(stat))
+        if r['why']:
+            out.append('   为什么涨：%s' % r['why'][:300])
+        if r['how_to_follow']:
+            out.append('   怎么跟：%s' % r['how_to_follow'][:300])
+    if offset + len(page) < len(rows):
+        out.append('')
+        out.append('下一页 offset=%d' % (offset + limit))
+    return '\n'.join(out)
+
+
+def _t_search_web_products(a, data, brand, origin, libs):
+    """在涨的网站榜单（web_index.md 导入）。"""
+    if libs is None or not libs.has('web_products'):
+        return _no_md()
+    grade = (a.get('grade') or '').strip().upper()
+    if grade and grade not in GRADES:
+        return 'grade 只能是 S / A / B / C / D / E，收到「%s」。' % a.get('grade')
+    sort = a.get('sort') or 'rank'
+    if sort not in ('rank', 'rank_now', 'climb'):
+        return 'sort 只能是 rank / rank_now / climb，收到「%s」。' % sort
+    tag = (a.get('tag') or '').strip()
+    if tag and tag not in ('分发打法', '产品本身', '时机或平台事件', '靠资源', '没跑出来'):
+        return ('tag 只能是 分发打法 / 产品本身 / 时机或平台事件 / 靠资源 / 没跑出来，'
+                '收到「%s」。' % tag)
+
+    where, args = [], []
+    if grade:
+        where.append('grade = ?')
+        args.append(grade)
+    sql = 'SELECT * FROM web_products'
+    if where:
+        sql += ' WHERE ' + ' AND '.join(where)
+    try:
+        rows = libs.q(sql + ' ORDER BY rank', tuple(args))
+    except Exception as e:  # noqa: BLE001
+        return '查询失败：%s' % e
+
+    res = _regex_filter(rows, a.get('q'), ('name', 'domain', 'why', 'how_to_follow'))
+    if isinstance(res, tuple):
+        return res[1]
+    rows = res
+    if tag:
+        rows = [r for r in rows if tag in _tags_of(r)]
+    if not rows:
+        return _md_empty(libs, 'web_products', '网站', grade,
+                         '去掉 grade / q / tag 再试。')
+
+    if sort == 'rank_now':
+        rows.sort(key=lambda r: (r['rank_now'] is None, r['rank_now'] or 0))
+    elif sort == 'climb':
+        # 爬升幅度 = 90 天前排名 - 现在排名。rank_before 为 NULL（"前 100 万外"）
+        # 的排到最后 —— 它们爬升幅度算不出来，不能当成 0 混在前面。
+        def _climb(r):
+            if r['rank_before'] is None or r['rank_now'] is None:
+                return (1, 0)
+            return (0, -(r['rank_before'] - r['rank_now']))
+        rows.sort(key=_climb)
+
+    limit = int(a.get('limit') or 10)
+    offset = int(a.get('offset') or 0)
+    page = rows[offset:offset + limit]
+    if not page:
+        return ('命中 %d 条，但 offset=%d 已经越过末尾（最后一页从 offset=%d 开始）。'
+                % (len(rows), offset, max(0, ((len(rows) - 1) // limit) * limit)))
+    out = ['在涨的网站榜 · 命中 %d 条 · 第 %d–%d 条'
+           % (len(rows), offset + 1, offset + len(page)),
+           '评级含义：' + ' / '.join('%s=%s' % (g, GRADE_ZH[g]) for g in GRADES),
+           '排名是 Tranco 全球排名，数字越小越靠前；「90 天前」为 NULL 表示当时在前 100 万名以外。',
+           '']
+    for r in page:
+        tags = _tags_of(r)
+        out.append('%d. [%s] %s（%s）' % (r['rank'], _grade_note(r['grade']), r['name'],
+                                        r['domain'] or '域名未知'))
+        meta = []
+        if r['visibility']:
+            meta.append(r['visibility'])
+        if tags:
+            meta.append(' / '.join(tags))
+        out.append('   %s' % ' · '.join(meta))
+        if r['rank_now'] is not None:
+            before = ('%s' % fmt_num(r['rank_before'])) if r['rank_before'] else '前 100 万名外'
+            climb = ''
+            if r['rank_before'] and r['rank_now'] and r['rank_before'] > r['rank_now']:
+                climb = '（爬升 %s 位）' % fmt_num(r['rank_before'] - r['rank_now'])
+            out.append('   全球排名 %s · 90 天前 %s%s'
+                       % (fmt_num(r['rank_now']), before, climb))
+        if r['why']:
+            out.append('   为什么涨：%s' % r['why'][:300])
+        if r['how_to_follow']:
+            out.append('   怎么跟：%s' % r['how_to_follow'][:300])
+    if offset + len(page) < len(rows):
+        out.append('')
+        out.append('下一页 offset=%d' % (offset + limit))
+    return '\n'.join(out)
+
+
+def _t_search_hot_products(a, data, brand, origin, libs):
+    """爆款单品榜（hot_index.md 导入）。"""
+    if libs is None or not libs.has('hot_products'):
+        return _no_md()
+    basis = (a.get('rev_basis') or '').strip()
+    if basis and basis not in ('实收', '估'):
+        return 'rev_basis 只能是 实收 / 估，收到「%s」。' % a.get('rev_basis')
+
+    where, args = [], []
+    if basis:
+        where.append('rev_basis = ?')
+        args.append(basis)
+    if not a.get('include_off_chart'):
+        where.append('off_chart = 0')
+    sql = 'SELECT * FROM hot_products'
+    if where:
+        sql += ' WHERE ' + ' AND '.join(where)
+    try:
+        rows = libs.q(sql + ' ORDER BY rank', tuple(args))
+    except Exception as e:  # noqa: BLE001
+        return '查询失败：%s' % e
+
+    res = _regex_filter(rows, a.get('q'), ('name', 'summary', 'reason'))
+    if isinstance(res, tuple):
+        return res[1]
+    rows = res
+    if not rows:
+        return _md_empty(libs, 'hot_products', '单品', None,
+                         '默认只收在榜单品；想看下榜的传 include_off_chart=true。')
+
+    limit = int(a.get('limit') or 10)
+    page = rows[:limit]
+    out = ['爆款单品榜 · 命中 %d 条 · 第 1–%d 条' % (len(rows), len(page)),
+           '口径：实收 = 支付平台校验过的真实流水；估 = 第三方按下载 / 排名推算。'
+           '两者不能混着排序，也不该当成同一个精度。',
+           '']
+    for r in page:
+        out.append('%d. %s — %s/月（%s）%s'
+                   % (r['rank'], r['name'], r['rev_text'] or '未知',
+                      r['rev_basis'] or '口径未知',
+                      ' · 已下榜' if r['off_chart'] else ''))
+        if r['rev_note']:
+            out.append('   备注：%s' % r['rev_note'])
+        if r['summary']:
+            out.append('   是什么：%s' % r['summary'][:240])
+        if r['reason']:
+            out.append('   为什么赚：%s' % r['reason'][:300])
+    if len(rows) > limit:
+        out.append('')
+        out.append('还有 %d 条没显示（limit=%d）。' % (len(rows) - limit, limit))
+    return '\n'.join(out)
+
+
+def _t_search_directions(a, data, brand, origin, libs):
+    """全部方向榜（m_index.md 导入）。"""
+    if libs is None or not libs.has('directions'):
+        return _no_md()
+    grade = (a.get('grade') or '').strip().upper()
+    if grade and grade not in GRADES:
+        return 'grade 只能是 S / A / B / C / D / E，收到「%s」。' % a.get('grade')
+    basis = (a.get('rev_basis') or '').strip()
+    if basis and basis not in ('实收', '估', '粗估'):
+        return 'rev_basis 只能是 实收 / 估 / 粗估，收到「%s」。' % a.get('rev_basis')
+    sort = a.get('sort') or 'grade'
+    if sort not in ('grade', 'rev'):
+        return 'sort 只能是 grade / rev，收到「%s」。' % sort
+
+    where, args = [], []
+    if grade:
+        where.append('grade = ?')
+        args.append(grade)
+    if basis:
+        where.append('rev_basis = ?')
+        args.append(basis)
+    if a.get('rev_min'):
+        where.append('rev_usd >= ?')
+        args.append(float(a['rev_min']))
+    sql = 'SELECT * FROM directions'
+    if where:
+        sql += ' WHERE ' + ' AND '.join(where)
+    try:
+        rows = libs.q(sql, tuple(args))
+    except Exception as e:  # noqa: BLE001
+        return '查询失败：%s' % e
+
+    res = _regex_filter(rows, a.get('q'), ('title',))
+    if isinstance(res, tuple):
+        return res[1]
+    rows = res
+    if not rows:
+        return _md_empty(libs, 'directions', '方向', grade,
+                         '去掉 grade / rev_basis / rev_min / q 再试。')
+
+    if sort == 'rev':
+        # 按收入排时把「估不出」和「开源星数」排到最后 —— 它们没有可比金额，
+        # 混进前面会让人以为 0 收入排在最前是「最差」。
+        rows.sort(key=lambda r: (r['rev_usd'] is None, -(r['rev_usd'] or 0)))
+    else:
+        rows.sort(key=lambda r: (GRADES.index(r['grade']) if r['grade'] in GRADES else 99,
+                                 r['rank']))
+
+    limit = int(a.get('limit') or 10)
+    offset = int(a.get('offset') or 0)
+    page = rows[offset:offset + limit]
+    if not page:
+        return ('命中 %d 条，但 offset=%d 已经越过末尾（最后一页从 offset=%d 开始）。'
+                % (len(rows), offset, max(0, ((len(rows) - 1) // limit) * limit)))
+    out = ['全部方向榜 · 命中 %d 条 · 第 %d–%d 条'
+           % (len(rows), offset + 1, offset + len(page)),
+           '⚠️ 这批方向已停止更新，评级和数字停在 2026-11-12。现在每天更新的是市场动态和打法。',
+           '口径：实收 = 支付平台校验；估 / 粗估 = 第三方推算，精度依次降低。'
+           '开源项目那几条给的是 GitHub star 数，不是收入。',
+           '']
+    for r in page:
+        head = '%s.%d [%s] %s' % (r['grade'], r['rank'],
+                                  '%s · %s' % (r['grade'], r['grade_label']),
+                                  r['title'][:200])
+        if r['updated_on']:
+            head += '（%s 更新）' % r['updated_on']
+        out.append(head)
+        if r['metric_type'] == 'revenue':
+            out.append('   %s/月（%s）' % (r['metric_text'], r['rev_basis'] or '口径未知'))
+        elif r['metric_type'] == 'stars':
+            out.append('   %s（开源项目，看 star 不看钱）' % r['metric_text'])
+        else:
+            out.append('   收入估不出')
+    if offset + len(page) < len(rows):
+        out.append('')
+        out.append('下一页 offset=%d' % (offset + limit))
+    return '\n'.join(out)
 
 
 # ------------------------------------------------------------------ 需 Key
@@ -1599,6 +2019,10 @@ _DISPATCH = {
     'get_github_repo': _t_get_github_repo,
     'search_store_charts': _t_search_store_charts,
     'search_meta_ads': _t_search_meta_ads,
+    'search_ext_products': _t_search_ext_products,
+    'search_web_products': _t_search_web_products,
+    'search_hot_products': _t_search_hot_products,
+    'search_directions': _t_search_directions,
     'query_sql': _t_query_sql,
     'research_app': _t_research_app,
     'compare_apps': _t_compare_apps,

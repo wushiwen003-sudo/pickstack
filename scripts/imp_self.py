@@ -10,7 +10,7 @@
   appstore_charts  299  App Store 榜单快照（chart + 日期 + 名次）
   play_apps        250  Google Play App 详情（无头 Chrome 渲染）
   play_charts     1063  Google Play 榜单快照
-  meta_ads          50  Meta 广告资料库公开搜索结果
+  meta_ads          97  Meta 广告资料库公开搜索结果（已按广告主主页过滤蹭词广告）
 
 幂等：先 DROP 再重建，重跑结果一致。
 
@@ -101,12 +101,15 @@ CREATE INDEX idx_pc_chart ON play_charts(chart, date, rank);
 CREATE INDEX idx_pc_app ON play_charts(app_id);
 
 -- Meta 广告资料库（公开搜索页，不登录）。running_days 是采集当时的连投天数。
+-- page_url 是广告主主页链接：入库的每一条都能靠它核验「确实是这家公司投的」，
+-- 见 collector/sources/meta.mjs 的口径说明（Meta 搜索是关键词乱序匹配，
+-- 不做判定的话一半以上是蹭词竞品广告）。
 CREATE TABLE meta_ads (
-  ad_id TEXT PRIMARY KEY, advertiser TEXT, status TEXT,
+  ad_id TEXT PRIMARY KEY, advertiser TEXT, page_url TEXT, status TEXT,
   started_running_on TEXT, running_days INTEGER, country TEXT,
   ad_copy TEXT, landing_pages TEXT, detail_url TEXT,
   media_type TEXT, media_count INTEGER, media_sample TEXT,
-  query TEXT, source TEXT, fetched_at TEXT
+  query TEXT, matched INTEGER, source TEXT, fetched_at TEXT
 );
 CREATE INDEX idx_ma_days ON meta_ads(running_days DESC);
 CREATE INDEX idx_ma_adv ON meta_ads(advertiser);
@@ -205,13 +208,14 @@ MAP = {
     },
     'meta_ads': {
         'ad_id': ('adId', None), 'advertiser': ('advertiser', None),
+        'page_url': ('pageUrl', None),
         'status': ('status', None), 'started_running_on': ('startedRunningOn', None),
         'running_days': ('runningDays', int), 'country': ('country', None),
         'ad_copy': ('adCopy', js), 'landing_pages': ('landingPages', js),
         'detail_url': ('detailUrl', None), 'media_type': ('mediaType', None),
         'media_count': ('mediaCount', int), 'media_sample': ('mediaSample', None),
-        'query': ('query', None), 'source': ('source', None),
-        'fetched_at': ('fetchedAt', None),
+        'query': ('query', None), 'matched': ('matched', flag),
+        'source': ('source', None), 'fetched_at': ('fetchedAt', None),
     },
 }
 

@@ -86,6 +86,14 @@ def _self_zh(table, desc):
     return '%s 当前 %d 条。' % (desc, n)
 
 
+def _md_zh(table, desc):
+    """榜单库工具的描述：同 _self_zh，但重建命令是 scripts/imp_md.py。"""
+    n = real_rows(table, None)
+    if not n:
+        return desc + '（榜单库未接入：先跑 python3 scripts/imp_md.py）'
+    return '%s 当前 %d 条。' % (desc, n)
+
+
 def _ask_anything_zh():
     """ask_anything 的中文一句话描述，按 notebooks 表是否存在给不同文案。"""
     der = (REAL or {}).get('derived') or {}
@@ -257,7 +265,8 @@ def tool_list_block():
         # ask_anything：笔记库（notebooks 表）存在就写真实篇数，否则如实说只有跨库 grep
         ('ask_anything', 'trial', _ask_anything_zh()),
         ('check_aso_keywords', 'trial', '查一批关键词的竞争情况与占位 App。'),
-        ('query_sql', 'key', '对 App 库跑一条只读 SQL（表 apps）。'),
+        ('query_sql', 'key', '对库跑一条只读 SQL（App 库 + 垂类库 + 自采库 + 榜单库，'
+                             '表名见 `libs_overview`）。'),
         ('research_app', 'key', '对一个 App 发起深度调研，产出完整拆解。'),
         ('compare_apps', 'key', '2–5 个竞品并排对比：月收入、评分、上架天数、品类。'),
         ('get_reviews', 'key', '批量拉取一个 App 的商店评论与差评分布。'),
@@ -271,7 +280,21 @@ def tool_list_block():
         ('search_store_charts', 'trial', _self_zh('appstore_charts',
                                                   '应用商店榜单快照（自采）：App Store / Google Play 某天的榜单名次。')),
         ('search_meta_ads', 'trial', _self_zh('meta_ads',
-                                              'Meta 广告资料库公开搜索结果（自采）：在投广告、连投天数、广告主、落地页。')),
+                                              'Meta 广告资料库公开搜索结果（自采）：在投广告、连投天数、广告主、落地页。'
+                                              '只收广告主主页与搜索词对得上的广告，蹭词竞品已剔除，所以条数远少于在 Meta 上直接搜。')),
+        # 榜单库（榜单 md → scripts/imp_md.py）。等级是榜单原文给的判断，不是本库算的。
+        ('search_ext_products', 'trial', _md_zh('ext_products',
+                                                'Chrome 插件榜（榜单 md 解析）：按 S/A/B/C/D/E 等级筛插件，看作者、定价、'
+                                                '月收入估算。等级是榜单原文的判断，不是本库算的。')),
+        ('search_web_products', 'trial', _md_zh('web_products',
+                                                '在涨的网站榜（榜单 md 解析）：按 S/A/B/C/D/E 等级筛网站，看域名、'
+                                                '现排名与榜上名次、收入估算。')),
+        ('search_hot_products', 'trial', _md_zh('hot_products',
+                                                '爆款单品榜（榜单 md 解析）：在榜 / 已下榜的单品，看收入区间、'
+                                                '团队规模与简介。')),
+        ('search_directions', 'trial', _md_zh('directions',
+                                              '全部方向榜（榜单 md 解析，已停更）：按 S/A/B/C/D/E 等级筛方向，'
+                                              '看上次更新日期与一句话说明。')),
     ]
     out = ['## Tool list', '']
     if AUTH == 'open':

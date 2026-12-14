@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  这是【模板】，不是能直接 launchctl load 的文件。
+
+  launchd 不认环境变量，也不认 ~ 和相对路径 —— ProgramArguments / WorkingDirectory /
+  StandardOutPath 都必须是展开后的绝对路径。所以路径只能写死，写死就没法跟着仓库走。
+
+  用法：bash collector/launchd/install.sh
+  它会把下面的 __PROJECT__ 换成本仓库的真实路径，生成到
+  ~/Library/LaunchAgents/com.pickstack.collector.plist 并加载。
+
+  不要手改这个模板里的路径 —— 改了 install.sh 也不认，两边会不一致。
+-->
 <plist version="1.0">
 <dict>
 	<key>Label</key>
@@ -8,11 +20,11 @@
 	<key>ProgramArguments</key>
 	<array>
 		<string>/bin/bash</string>
-		<string>/Users/pico/Documents/workbuddy/spaces/2026_12_08_11-47-55/stringers-clone/collector/launchd/run.sh</string>
+		<string>__PROJECT__/collector/launchd/run.sh</string>
 	</array>
 
 	<key>WorkingDirectory</key>
-	<string>/Users/pico/Documents/workbuddy/spaces/2026_12_08_11-47-55/stringers-clone</string>
+	<string>__PROJECT__</string>
 
 	<key>EnvironmentVariables</key>
 	<dict>
@@ -33,9 +45,9 @@
 	<false/>
 
 	<key>StandardOutPath</key>
-	<string>/Users/pico/Documents/workbuddy/spaces/2026_12_08_11-47-55/stringers-clone/data/raw/self/logs/launchd.out.log</string>
+	<string>__PROJECT__/data/raw/self/logs/launchd.out.log</string>
 	<key>StandardErrorPath</key>
-	<string>/Users/pico/Documents/workbuddy/spaces/2026_12_08_11-47-55/stringers-clone/data/raw/self/logs/launchd.err.log</string>
+	<string>__PROJECT__/data/raw/self/logs/launchd.err.log</string>
 
 	<key>ProcessType</key>
 	<string>Background</string>

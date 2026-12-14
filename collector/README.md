@@ -82,8 +82,24 @@ data/raw/self/               # 唯一落盘目录
   `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=<品牌>&locale=en_US`
   （**不登录**，仅公开透明库搜索结果）。等待 DOM 渲染出 `Library ID:` 卡片后提取。
 - **落地页还原**：Meta 用 `l.facebook.com/l.php?u=<urlencoded>` 跳转，采集器解码还原真实落地页。
+- **⚠️ 口径：只收广告主主页与搜索词对得上的广告。** Meta 的搜索是
+  `search_type=keyword_unordered`，也就是**关键词乱序匹配** —— 搜 `Duolingo` 会把
+  文案里提到 Duolingo 的竞品广告（Loora、Kodree、FlyCowboys）一起捞出来。
+  试过 `search_type=page` 和 `view_all_page_id` 做精确过滤，Meta 会把 URL **静默
+  重定向回关键词模式**，也拿不到 page_id。所以改用卡片上的广告主主页链接判定：
+
+  | 主页 | 判定 | 例子 |
+  |---|---|---|
+  | vanity 名（`facebook.com/duolingo/`） | slug 与广告主名**都**以搜索词开头 | `Dropbox with lizabanks11` → slug=Dropbox、名字以 Dropbox 开头 → 收（合作广告，投放主体仍是 Dropbox） |
+  | 数字 ID / `profile.php`（看不出是谁） | 广告主名归一化后**完全相等** | `HEADSPA'ce` → headspace → 收；`Zoomera: Super Camera HD` → 丢（蹭词） |
+
+  只看名字会放进蹭词广告主（`Jesus Canvas` / `Zoomera`），只看 slug 会放进合作广告，
+  所以有 slug 时两个都要过。判定逻辑与踩坑过程见 `sources/meta.mjs` 的注释。
+  **代价**：漏掉品牌名在中间的真广告主。宁可漏，不可把竞品说成它。
+- **剔除留档**：`data/raw/self/meta_rejected.json` 记下每条被剔的广告与原因，
+  口径可以事后逐条核验，不是「跑完就算」。
 - **字段（`meta_ads.jsonl`）**：
-  `adId, status, startedRunningOn, runningDays, advertiser, adCopy[], landingPages[], detailUrl, mediaType(image|image_multi|video), mediaCount, mediaSample, query, country, source, fetchedAt`
+  `adId, status, startedRunningOn, runningDays, advertiser, pageUrl, adCopy[], landingPages[], detailUrl, mediaType(image|image_multi|video), mediaCount, mediaSample, query, matched, country, source, fetchedAt`
 
 ### 2.4 GitHub（`--source github`）
 
@@ -134,33 +150,31 @@ Chrome 路径可用环境变量 `CHROME_PATH` 覆盖。
 
 ## 4. 怎么装定时任务（launchd）
 
-plist 已写好并通过 `plutil -lint` 校验，**未加载**，由你决定何时启用。
+一条命令装好（生成 plist → 校验 → 加载），**当前未加载**，由你决定何时启用：
 
 ```bash
-PLIST=/Users/pico/Documents/workbuddy/spaces/2026_12_08_11-47-55/stringers-clone/collector/launchd/com.pickstack.collector.plist
-
-# 1) 校验（已验证 OK）
-plutil -lint "$PLIST"
-
-# 2) 先手动验证包装脚本能跑通（建议先做这步）
+# 1) 先手动验证包装脚本能跑通（建议先做这步）
 bash collector/launchd/run.sh
 
-# 3) 加载（每天 03:00 自动跑）
-launchctl load -w "$PLIST"
+# 2) 只生成并校验，不加载（想先看一眼产物时用）
+bash collector/launchd/install.sh --check
+
+# 3) 生成 + 加载（每天 03:00 自动跑）
+bash collector/launchd/install.sh
 
 # 4) 立即触发一次（测试用）
 launchctl start com.pickstack.collector
 
 # 5) 查看状态 / 卸载
 launchctl list | grep pickstack
-launchctl unload -w "$PLIST"
+bash collector/launchd/install.sh --unload
 ```
 
 说明：
 - `RunAtLoad=false`，加载时不会立刻跑。
 - launchd 环境没有用户 PATH，所以由 `launchd/run.sh` 自动探测 node（也可用 `NODE_BIN` 环境变量指定）。
-- 改时间：编辑 plist 里的 `StartCalendarInterval`（Hour/Minute）。
-- **plist 里的路径是绝对路径**，项目挪位置后需要同步改。
+- 改时间：编辑 `com.pickstack.collector.plist` 里的 `StartCalendarInterval`（Hour/Minute），再跑一次 `install.sh`。
+- **plist 里的路径必须是绝对路径**：launchd 不认环境变量、不认 `~` 和相对路径。所以仓库里那份是带 `__PROJECT__` 占位符的**模板**，由 `install.sh` 换成本仓库的真实路径后落到 `~/Library/LaunchAgents/`。别直接 `launchctl load` 仓库里那份 —— 路径没展开，任务会失败。项目挪位置后重跑 `install.sh` 即可。
 
 ---
 
@@ -174,7 +188,7 @@ launchctl unload -w "$PLIST"
 | App Store 元数据 | `appstore_apps.jsonl` | **581** | 80s | ✅ |
 | Google Play 榜单 | `play_charts.jsonl` | **777**（740 个不重复 App） | — | ✅ |
 | Google Play 元数据 | `play_apps.jsonl` | **250** | 1131s | ✅ |
-| Meta 广告库 | `meta_ads.jsonl` | **50** | 115s | ✅ |
+| Meta 广告库 | `meta_ads.jsonl` | **97**（另剔除 176 条蹭词广告） | 139s | ✅ |
 | GitHub | `github_repos.jsonl` | **228** | 96s | ✅ |
 
 Play 详情 250 条字段完整度：`name / developer / category / rating / ratingCountText / installsText / updatedOn / icon / screenshots / contentRating` 缺失数均为 **0**。

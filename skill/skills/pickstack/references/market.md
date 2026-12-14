@@ -2,7 +2,7 @@
 
 Use this track when the user asks about profitable app niches, early-bird apps, competitor revenue/downloads/pricing/ads, market breakouts, or user-acquisition playbooks.
 
-## How to query (no auth — all 36 tools open)
+## How to query (no auth — all 40 tools open)
 
 Preferred: the `pickstack` CLI that ships with this repo (Python 3 stdlib only, nothing to install).
 
@@ -20,7 +20,7 @@ curl -sX POST https://pickstack.dev/api/call \
   -d '{"tool":"search_flows","args":{"q":"<keyword>","limit":10}}'
 ```
 
-All 36 tools are available: `ad_anti_patterns`, `ask_anything`, `check_aso_keywords`, `compare_apps`, `feed`, `flow_stats`, `get_ad_teardown`, `get_app`, `get_aso_teardown`, `get_brand`, `get_flow`, `get_github_repo`, `get_motion`, `get_reviews`, `get_style`, `get_wave`, `libs_overview`, `list_apps`, `list_early_apps`, `list_waves`, `plays`, `publish_board`, `query_sql`, `research_app`, `search_ad_plays`, `search_apps`, `search_aso_patterns`, `search_brands`, `search_design_skills`, `search_flows`, `search_github`, `search_meta_ads`, `search_motions`, `search_preflight`, `search_store_charts`, `search_styles`.
+All 40 tools are available: `ad_anti_patterns`, `ask_anything`, `check_aso_keywords`, `compare_apps`, `feed`, `flow_stats`, `get_ad_teardown`, `get_app`, `get_aso_teardown`, `get_brand`, `get_flow`, `get_github_repo`, `get_motion`, `get_reviews`, `get_style`, `get_wave`, `libs_overview`, `list_apps`, `list_early_apps`, `list_waves`, `plays`, `publish_board`, `query_sql`, `research_app`, `search_ad_plays`, `search_apps`, `search_aso_patterns`, `search_brands`, `search_design_skills`, `search_directions`, `search_ext_products`, `search_flows`, `search_github`, `search_hot_products`, `search_meta_ads`, `search_motions`, `search_preflight`, `search_store_charts`, `search_styles`, `search_web_products`.
 
 `GET https://pickstack.dev/api/tools` returns the machine-readable tool list with JSON schemas
 (`{"tools":[...],"auth":"open"}`).
@@ -44,7 +44,7 @@ A commercial intelligence library focused on mobile apps, made of five complemen
 
 ## Tool list
 
-全部 36 个工具无鉴权开放（`pickstack call <tool> '<json>'`，或 `POST https://pickstack.dev/api/call`）。
+全部 40 个工具无鉴权开放（`pickstack call <tool> '<json>'`，或 `POST https://pickstack.dev/api/call`）。
 
 | 工具 | 说明 |
 | --- | --- |
@@ -67,7 +67,7 @@ A commercial intelligence library focused on mobile apps, made of five complemen
 | `search_preflight` | App Store 提审预检：26 条审核红线，按严重度排。 |
 | `ask_anything` | 实证研究员笔记库：59 篇笔记（ads / aso / growth / motion / onboarding / paywall / preflight / pricing / ui），每篇含结论 / 数据证据 / 出处 / 局限；ask_anything(action="list"|"grep"|"read")，并可跨垂类库 grep。 |
 | `check_aso_keywords` | 查一批关键词的竞争情况与占位 App。 |
-| `query_sql` | 对 App 库跑一条只读 SQL（表 apps）。 |
+| `query_sql` | 对库跑一条只读 SQL（App 库 + 垂类库 + 自采库 + 榜单库，表名见 `libs_overview`）。 |
 | `research_app` | 对一个 App 发起深度调研，产出完整拆解。 |
 | `compare_apps` | 2–5 个竞品并排对比：月收入、评分、上架天数、品类。 |
 | `get_reviews` | 批量拉取一个 App 的商店评论与差评分布。 |
@@ -75,7 +75,11 @@ A commercial intelligence library focused on mobile apps, made of five complemen
 | `search_github` | 开源项目库（自采）：GitHub 上在涨的仓库，可按 star / 语言 / 关键词 / 采集口径筛。 当前 228 条。 |
 | `get_github_repo` | 一个 GitHub 仓库的完整档案：star / fork / 语言 / topics / 许可 / 时间线。 当前 228 条。 |
 | `search_store_charts` | 应用商店榜单快照（自采）：App Store / Google Play 某天的榜单名次。 当前 299 条。 |
-| `search_meta_ads` | Meta 广告资料库公开搜索结果（自采）：在投广告、连投天数、广告主、落地页。 当前 50 条。 |
+| `search_meta_ads` | Meta 广告资料库公开搜索结果（自采）：在投广告、连投天数、广告主、落地页。只收广告主主页与搜索词对得上的广告，蹭词竞品已剔除，所以条数远少于在 Meta 上直接搜。 当前 97 条。 |
+| `search_ext_products` | Chrome 插件榜（榜单 md 解析）：按 S/A/B/C/D/E 等级筛插件，看作者、定价、月收入估算。等级是榜单原文的判断，不是本库算的。 当前 589 条。 |
+| `search_web_products` | 在涨的网站榜（榜单 md 解析）：按 S/A/B/C/D/E 等级筛网站，看域名、现排名与榜上名次、收入估算。 当前 162 条。 |
+| `search_hot_products` | 爆款单品榜（榜单 md 解析）：在榜 / 已下榜的单品，看收入区间、团队规模与简介。 当前 14 条。 |
+| `search_directions` | 全部方向榜（榜单 md 解析，已停更）：按 S/A/B/C/D/E 等级筛方向，看上次更新日期与一句话说明。 当前 90 条。 |
 
 ## Common combinations
 
