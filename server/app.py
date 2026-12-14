@@ -411,11 +411,16 @@ def check_db(db_path):
     """
     if not os.path.exists(db_path):
         print('找不到数据库：%s\n' % db_path, file=sys.stderr)
-        print('data/*.db 不在版本库里（39MB 二进制，见 .gitignore）。三选一：', file=sys.stderr)
+        print('data/*.db 不在版本库里（40MB 量级二进制，见 .gitignore）。三选一：', file=sys.stderr)
         print('  1. 自备 data/%s.db' % BRAND['install']['db_name'], file=sys.stderr)
-        print('  2. 从抓取底料重建：python3 scripts/build_db.py && build_libs.py'
+        print('  2. 从底料重建。底料（data/raw/）同样不在版本库里，要分两路补：', file=sys.stderr)
+        print('     a) 自采部分：node collector/collect.mjs --source all'
+              '（采公开源到 data/raw/self/）', file=sys.stderr)
+        print('        然后 python3 scripts/imp_self.py 导入 6 张自采表', file=sys.stderr)
+        print('     b) 其余垂类库：python3 scripts/build_db.py && build_libs.py'
               ' && imp_plays.py && build_waves.py && build_notebooks.py', file=sys.stderr)
-        print('     （底料来源见 docs/DATA_PROVENANCE.md）', file=sys.stderr)
+        print('        （b 的底料来源与版权见 docs/DATA_PROVENANCE.md；抓取脚本 scripts/fetch_*.py 在仓库里）',
+              file=sys.stderr)
         print('  3. 只用线上服务：%s tools / call ...（不起 serve）'
               % BRAND['install']['tool_name'], file=sys.stderr)
         return False
