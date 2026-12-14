@@ -443,7 +443,7 @@ def build_md_html(pages):
             continue
         depth = rel.count('/')
         page_dir = os.path.dirname(os.path.join(DIST, rel)) or DIST
-        htm, st = md_page.render(body, page_dir)
+        htm, st = md_page.render(body, page_dir, SITE['domain'])
         live += st['live']
         dead += st['dead']
         title = md_page.first_h1(body) or fn[:-3]

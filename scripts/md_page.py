@@ -44,13 +44,18 @@ def esc(s):
     return html.escape(s, quote=False)
 
 
-def inline(text, page_dir, stats):
-    """行内标记：链接 / 加粗 / 代码。链接目标不存在时降级为不可点文本。"""
+def inline(text, page_dir, stats, domain=None):
+    """行内标记：链接 / 加粗 / 代码。链接目标不存在时降级为不可点文本。
+
+    domain 是当前品牌的域名（来自 config/brand.json 的 site.domain）。
+    站内链接 = 域名等于它，或等于原站 stringers.io —— 后者会出现是因为
+    榜单数据行被 protect_rows 保护，域名按原样保留（见 brand.py 的 restore）。
+    """
     out, pos = [], 0
     for m in LINK.finditer(text):
         out.append(_marks(text[pos:m.start()]))
         label, url = m.group(1), m.group(2)
-        href = _resolve(url, page_dir)
+        href = _resolve(url, page_dir, domain)
         if href is None:
             stats['dead'] += 1
             out.append('<span class="nolink" title="本页数据里没有这个详情页">%s</span>'
@@ -58,7 +63,7 @@ def inline(text, page_dir, stats):
         else:
             stats['live'] += 1
             attrs = ''
-            if url.startswith('http') and 'pickstack.dev' not in url:
+            if url.startswith('http') and not _is_site(url, domain):
                 attrs = ' target="_blank" rel="noopener"'
             out.append('<a href="%s"%s>%s</a>' % (esc(href), attrs, _marks(label)))
         pos = m.end()
@@ -74,7 +79,22 @@ def _marks(s):
     return s
 
 
-def _resolve(url, page_dir):
+# 站内域名。原站域名要一起认：md 里的榜单数据行被 brand.py 的 protect_rows
+# 保护，域名按原样保留成 stringers.io（那是抓取时记下的出处），但它们指向的
+# 仍是「我们站内的详情页」——只不过那些详情页我们没有，所以要降级成不可点文本。
+# 只认当前品牌域名的话，换品牌后这批链接会全部被当成外链，死链降级失效。
+SITE_DOMAINS = ('stringers.io',)
+
+
+def _is_site(url, domain=None):
+    """url 是否指向本站（当前品牌域名或原站域名）。"""
+    for d in ([domain] if domain else []) + list(SITE_DOMAINS):
+        if d and d in url:
+            return True
+    return False
+
+
+def _resolve(url, page_dir, domain=None):
     """把链接解析成本地可访问的路径；目标不存在返回 None。
 
     page_dir 是当前页在 dist 里的目录（如 dist/styles），用于算相对路径。
@@ -83,9 +103,14 @@ def _resolve(url, page_dir):
         return url
     path = url
     if url.startswith('http'):
-        if 'pickstack.dev' not in url:
+        if not _is_site(url, domain):
             return url                      # 真外链，原样保留
-        path = url.split('pickstack.dev', 1)[1]
+        # 取域名之后的部分。域名可能带端口或子域，用最长匹配去掉。
+        for d in sorted(([domain] if domain else []) + list(SITE_DOMAINS),
+                        key=len, reverse=True):
+            if d and d in url:
+                path = url.split(d, 1)[1]
+                break
     path = path.split('#')[0].split('?')[0]
     if not path:
         return None
@@ -105,8 +130,8 @@ def _resolve(url, page_dir):
     return None
 
 
-def render(md_text, page_dir):
-    """返回 (html_body, stats)。"""
+def render(md_text, page_dir, domain=None):
+    """返回 (html_body, stats)。domain 是当前品牌域名（site.domain）。"""
     stats = {'live': 0, 'dead': 0}
     lines = md_text.split('\n')
     out = []
@@ -119,7 +144,7 @@ def render(md_text, page_dir):
         tag = 'ol' if ordered else 'ul'
         out.append('<%s>' % tag)
         for it in items:
-            out.append('<li>%s</li>' % inline(it, page_dir, stats))
+            out.append('<li>%s</li>' % inline(it, page_dir, stats, domain))
         out.append('</%s>' % tag)
 
     while i < n:
@@ -132,7 +157,7 @@ def render(md_text, page_dir):
         m = HEAD.match(line)
         if m:
             lvl = len(m.group(1))
-            out.append('<h%d>%s</h%d>' % (lvl, inline(m.group(2), page_dir, stats), lvl))
+            out.append('<h%d>%s</h%d>' % (lvl, inline(m.group(2), page_dir, stats, domain), lvl))
             i += 1
             continue
 
@@ -142,7 +167,7 @@ def render(md_text, page_dir):
                 buf.append(lines[i].lstrip()[1:].strip())
                 i += 1
             out.append('<blockquote>%s</blockquote>'
-                       % inline(' '.join(x for x in buf if x), page_dir, stats))
+                       % inline(' '.join(x for x in buf if x), page_dir, stats, domain))
             continue
 
         mo = OL.match(line)
@@ -190,7 +215,7 @@ def render(md_text, page_dir):
             buf.append(lines[i].strip())
             i += 1
         if buf:
-            out.append('<p>%s</p>' % inline(' '.join(buf), page_dir, stats))
+            out.append('<p>%s</p>' % inline(' '.join(buf), page_dir, stats, domain))
 
     return '\n'.join(out), stats
 
