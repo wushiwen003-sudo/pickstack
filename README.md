@@ -16,7 +16,7 @@
 
 | 库 | 表数 | 总行数 | 库文件 |
 |---|---:|---:|---|
-| `data/pickstack.db` | 31 | 12,808 | 43,556,864 字节（41.5 MiB） |
+| `data/pickstack.db` | 31 | 12,808 | 44,216,320 字节（42.2 MiB） |
 
 | 表 | 行数 | 来源 | 表 | 行数 | 来源 |
 |---|---:|---|---|---:|---|
@@ -252,7 +252,7 @@ pickstack/
 ├── config/brand.json  ★ 全站唯一品牌来源
 ├── src/               站点模板与静态资源（build_site.py 的输入）
 ├── data/              数据库与原始数据（**除 health/ 外全部被 gitignore**）
-│   ├── pickstack.db     41.5MB，不入库
+│   ├── pickstack.db     42MB，不入库
 │   ├── raw/             抓取底料，43MB，不入库
 │   └── health/          巡检产物：AUDIT.md · real_stats.json（入库）· snapshot-*.json（忽略）
 ├── dist/              站点构建产物（gitignore，可重建）
@@ -266,6 +266,37 @@ pickstack/
 **用户 `npx skills add` 要装的交付物本身** —— 忽略它，用户装到的就是一个空仓库。
 而且重建 `skill/` 需要先 clone 上游源仓库（`--src`），发布者之外的人拿不到。
 所以：`skill/` 必须入库，`dist/` 忽略。
+
+---
+
+## 5.5 从零重建数据库
+
+`data/pickstack.db`（42MB）与 `data/raw/`（43MB）都不在版本库里，clone 下来
+只有一个空的 `data/health/`。重建用一条命令：
+
+```bash
+python3 scripts/rebuild_all.py --check   # 只检查底料齐不齐，不动库
+python3 scripts/rebuild_all.py           # 重建（⚠️ 会先删掉现有库）
+```
+
+它按固定顺序跑 10 个脚本（`fix_md_agent_note` → `build_db` → `build_libs` →
+`imp_plays` → `build_waves` → `imp_self` → `imp_md` → `build_notebooks` →
+`rebrand_data --apply` → `build_stats`）。顺序不能乱：`build_waves` 要从 `apps`
+全量重算并覆盖 `build_libs` 写的 15 条、`build_notebooks` 要取全库证据、
+`rebrand_data` 必须在所有入库之后。
+
+**实测可复现**：在干净目录里跑完，31 张表 / 12,808 行与项目库逐行一致，
+只剩 8 行差异 —— 7 个 App 的 icon 在 raw 里是 null（项目库的 icon 来自
+`data/icon_cache/`，已 gitignore）。完整差异清单写在 `scripts/rebuild_all.py` 头部。
+
+`data/raw/` 同样不在版本库里，所以 clone 之后要先补底料：
+
+```bash
+node collector/collect.mjs --source all     # 自采库 6 张表
+python3 scripts/fetch_data.py               # App 库
+python3 scripts/fetch_libs.py               # 垂类库
+python3 scripts/fetch_plays.py              # 打法
+```
 
 ---
 

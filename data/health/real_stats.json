@@ -246,7 +246,7 @@
     }
   },
   "db": "data/pickstack.db",
-  "db_bytes": 43556864,
+  "db_bytes": 44216320,
   "derived": {
     "ad_libs": 1,
     "ads_distinct_apps": 222,
@@ -342,7 +342,7 @@
     "reviews_zh": "0",
     "waves": "229"
   },
-  "generated_at": "2026-12-14T23:14:11",
+  "generated_at": "2026-12-14T23:32:00",
   "generator": "scripts/build_stats.py",
   "note": "本文件所有数字均由数据库实际聚合得出，不含任何宣称值。",
   "tables": {

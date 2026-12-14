@@ -79,9 +79,15 @@ NAME_RULES = [
     ('什么值得做', BRAND['name_zh']),
 ]
 
-# 抓取来的回放文本里写死了原站的工具数（「解锁全部 23 个工具」），按实际改写
+# 抓取来的文案里写死了原站的工具数，按实际改写。
+# 句式是从库里实测扫出来的 5 种（docs.body 合计 29 处），不是泛化的 `\d+ 个工具` ——
+# plays.body 里有「8 KB 对 207 个工具」这种**第三方案例正文**，改了就是篡改数据。
 COUNT_RULES = [
     (re.compile(r'(解锁全部 )\d+( 个工具)'), r'\g<1>%d\g<2>' % TOOL_TOTAL),
+    (re.compile(r'(全部 )\d+( 个工具开放)'), r'\g<1>%d\g<2>' % TOOL_TOTAL),
+    (re.compile(r'(全部 )\d+( 个工具无需登录)'), r'\g<1>%d\g<2>' % TOOL_TOTAL),
+    (re.compile(r'(\d+)( 个工具全部开放)'), r'%d\g<2>' % TOOL_TOTAL),
+    (re.compile(r'(查全部 )\d+( 个工具)'), r'\g<1>%d\g<2>' % TOOL_TOTAL),
 ]
 
 # URL 片段不参与替换。注意结尾不能吞掉中文括号/书名号等非 ASCII 标点：

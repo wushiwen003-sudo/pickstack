@@ -4,7 +4,7 @@
 **结论先行：这个库里有相当一部分数据是抓取自第三方站点的，不属于本项目版权。**
 
 - 统计日期：2026-12-14
-- 数据库：`data/pickstack.db`，43,556,864 字节，31 张表，合计 12,808 行
+- 数据库：`data/pickstack.db`，44,216,320 字节，31 张表，合计 12,808 行
 - 核验方式：`sqlite3 data/pickstack.db "select count(*) from <表>"`、
   `python3 scripts/health_check.py`、`python3 scripts/build_stats.py`
 

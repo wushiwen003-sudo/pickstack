@@ -24,8 +24,21 @@ cd pickstack
 python3 server/app.py --port 8787
 ```
 
-> `data/pickstack.db` 不在版本库里（39MB）。本地跑服务前需要自备数据库，
-> 或从 `data/raw/` 用 `scripts/build_db.py` + `build_libs.py` 重建。
+> `data/pickstack.db`（44MB）与 `data/raw/`（43MB）都不在版本库里。clone 下来
+> 只有 `data/health/`，跑服务前要先重建数据库：
+>
+> ```bash
+> python3 scripts/rebuild_all.py --check   # 先看底料齐不齐
+> python3 scripts/rebuild_all.py           # 一键重建（会删掉现有库）
+> ```
+>
+> `data/raw/` 也不在版本库里，所以 clone 之后 `rebuild_all.py --check` 会报缺料 ——
+> 需要先跑 `node collector/collect.mjs --source all`（自采库）和
+> `scripts/fetch_data.py` / `fetch_libs.py` / `fetch_plays.py`（原站抓取）补齐。
+>
+> 重建顺序有硬依赖（`build_waves` 必须最后跑、`build_notebooks` 要取全库证据、
+> `rebrand_data` 要在所有入库之后），`rebuild_all.py` 已经把顺序和底料检查都封好了，
+> 不要自己按记忆敲那 10 条命令 —— 漏一条就少一张表，而且不会报错。
 
 ## 2. 提交前自检
 
