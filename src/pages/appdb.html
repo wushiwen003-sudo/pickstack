@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="{{locale}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App 库 · {{brand}}</title>
+<link rel="icon" href="{{logo}}">
+<meta name="description" content="{{apps}} App 商业数据：估算月收入、评分、下载、赛道、在投广告。每天更新。">
+<link rel="stylesheet" href="/appdb2.css">
+<style>{{nav_css}}</style>
+{{acct_tag}}
+</head>
+<body>
+{{nav}}
+<header class="hd">
+  <div class="hd-in">
+    <div class="hd-t">
+      <h1 id="hdH" title="回到 App 库首页">App 库</h1>
+      <p id="hdP">全球 iOS &amp; Android App 商业数据 · 每天更新</p>
+    </div>
+    <div class="hd-r">
+      <button type="button" class="inst" id="inst" title="复制提示词，粘贴发给你的 AI 即可安装">
+        <span class="tx">把 {{apps}} App 选品数据库接进你的 AI</span>
+        <span class="bd">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.6" y="5.6" width="8" height="8" rx="2.2"/><path d="M10.4 5.4V4.6a2.2 2.2 0 0 0-2.2-2.2H4.6a2.2 2.2 0 0 0-2.2 2.2v3.6a2.2 2.2 0 0 0 2.2 2.2h.8"/></svg>
+          <span>发给 AI 安装</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="srch">
+    <div class="srch-in">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-3.6-3.6"/></svg>
+      <input id="q" placeholder="搜 App 名字、开发者，或一句话让助手帮你找" autocomplete="off">
+      <button id="srchBtn" type="button">搜索</button>
+    </div>
+    <div id="sg"></div>
+  </div>
+  <div id="main"><div class="nil">载入中…</div></div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastTx"></span></div>
+
+<script>window.__PROMPT_FREE__ = {{prompt_free}};</script>
+<script src="/appdb2.js"></script>
+</body>
+</html>

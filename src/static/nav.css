@@ -1,0 +1,94 @@
+/* 全站统一导航 + 内容页版式。零依赖，纯 CSS（无 JS）下拉。
+   设计取向：对内使用，克制。不用渐变、不用阴影堆叠、不用动效，
+   只保证「能快速跳到任何一页」和「长文可读」。 */
+
+:root{
+  --bg:#faf9f5;--card:#fff;--ink:#121211;--ink2:#4a4945;--ink3:#84827b;
+  --line:#e5e2d9;--hair:rgba(18,18,17,.09);--soft:#f3f1eb;
+  --acc:#0f7b58;--acc-bg:#eef7f2;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  --nav-h:48px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d0d0f;--card:#15151a;--ink:#f4f4f6;--ink2:#a1a1aa;--ink3:#6b6b76;
+    --line:#26262b;--hair:rgba(255,255,255,.09);--soft:#1a1a20;
+    --acc:#3ecf9a;--acc-bg:rgba(62,207,154,.10)}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--sans);
+  -webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+/* ---------------- 顶栏 ---------------- */
+.nav{position:sticky;top:0;z-index:50;height:var(--nav-h);
+  background:var(--bg);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1180px;height:100%;margin:0 auto;padding:0 20px;
+  display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.nav-brand{flex:none;font-weight:700;font-size:14.5px;letter-spacing:.01em;
+  margin-right:14px;text-decoration:none;white-space:nowrap}
+.nav a.nav-i{flex:none;display:inline-flex;align-items:center;height:30px;padding:0 10px;
+  border-radius:7px;font-size:13.5px;color:var(--ink2);text-decoration:none;white-space:nowrap}
+.nav a.nav-i:hover{background:var(--soft);color:var(--ink)}
+.nav a.nav-i.on{color:var(--ink);font-weight:600;background:var(--soft)}
+.nav-sep{flex:none;width:1px;height:16px;background:var(--line);margin:0 8px}
+
+/* 分组下拉：纯 CSS，hover / focus-within 触发，无 JS */
+.nav-g{position:relative;flex:none}
+.nav-g>summary{list-style:none;display:inline-flex;align-items:center;gap:5px;height:30px;
+  padding:0 10px;border-radius:7px;font-size:13.5px;color:var(--ink2);
+  cursor:pointer;white-space:nowrap;user-select:none}
+.nav-g>summary::-webkit-details-marker{display:none}
+.nav-g>summary::after{content:"";width:0;height:0;margin-top:2px;
+  border:3.5px solid transparent;border-top-color:currentColor;opacity:.55}
+.nav-g>summary:hover,.nav-g[open]>summary{background:var(--soft);color:var(--ink)}
+.nav-g[open]>summary::after{transform:rotate(180deg);margin-top:-2px}
+.nav-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:230px;
+  padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 8px 28px -8px rgba(0,0,0,.22);display:none}
+.nav-g[open]>.nav-pop{display:block}
+.nav-pop a{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+  padding:7px 10px;border-radius:6px;font-size:13.5px;color:var(--ink2);text-decoration:none}
+.nav-pop a:hover{background:var(--soft);color:var(--ink)}
+.nav-pop a.on{color:var(--ink);font-weight:600}
+.nav-pop a small{font:12px var(--mono);color:var(--ink3)}
+
+/* ---------------- 内容页版式 ---------------- */
+/* overflow-wrap:anywhere —— 这批 md 里有长 URL 和不带空格的长中文描述，
+   不给断行点的话单行会撑到几千像素，整页横向滚动。 */
+.doc{max-width:920px;margin:0 auto;padding:32px 20px 88px;overflow-wrap:anywhere}
+.doc h1{font-size:26px;line-height:1.35;margin:0 0 18px;letter-spacing:.01em}
+.doc h2{font-size:19px;line-height:1.45;margin:38px 0 12px;padding-top:18px;
+  border-top:1px solid var(--line)}
+.doc h3{font-size:16px;line-height:1.5;margin:26px 0 8px;color:var(--ink2)}
+.doc p{margin:0 0 12px}
+.doc blockquote{margin:0 0 16px;padding:10px 14px;background:var(--soft);
+  border-left:3px solid var(--line);border-radius:0 8px 8px 0;
+  font-size:13.5px;line-height:1.7;color:var(--ink2)}
+.doc blockquote a{color:var(--acc)}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px}
+.doc li{margin:0 0 9px}
+.doc li strong{font-weight:600}
+.doc code{font:13px/1.5 var(--mono);padding:1px 5px;border-radius:4px;background:var(--soft)}
+.doc a{color:var(--acc);text-decoration:underline;text-decoration-color:var(--hair);
+  text-underline-offset:3px}
+.doc a:hover{text-decoration-color:currentColor}
+/* 指向本页数据里不存在的详情页：保留文字但不可点，避免死链 */
+.doc .nolink{color:var(--ink);border-bottom:1px dotted var(--ink3);cursor:default}
+
+/* 长榜单（apps 3904 / github 1411 / ext 589）用紧凑列表 */
+.doc ol{counter-reset:none}
+.doc ol>li{font-size:14px;line-height:1.65}
+
+.doc-foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--ink3)}
+.doc-foot a{color:var(--ink2)}
+
+@media (max-width:640px){
+  .doc{padding:22px 16px 64px}
+  .doc h1{font-size:21px}
+  .doc h2{font-size:17px}
+  .nav-brand{margin-right:8px}
+}

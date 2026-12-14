@@ -1,0 +1,56 @@
+# ---------------------------------------------------------------- 数据库（二进制，39MB 量级）
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.sqlite
+data/*.sqlite3
+
+# ---------------------------------------------------------------- 抓取 / 采集的原始数据（几十 MB）
+data/raw/
+
+# 鉴权密钥与验证码（含手机号，绝不入库）
+data/keys.json
+data/codes.json
+
+# 图标缓存（可重新抓）
+data/icon_cache/
+
+# 巡检快照（每次运行都会覆盖生成）；real_stats.json 与 AUDIT.md 保留入库
+data/health/snapshot-*.json
+
+# ---------------------------------------------------------------- 构建产物
+# dist/ 由 `python3 scripts/build_site.py` 从 src/ + config/brand.json 完整重建
+# （脚本会先 rmtree 再生成），因此不入库。clone 后需自行构建。
+dist/
+
+# 注意：skill/ 虽然由 scripts/build_skill.py 生成，但它是本仓库对外发布的
+# 交付物（用户 `npx skills add` 装的就是它），必须入库，不能忽略。
+# 重建它需要上游 MIT 源仓库：python3 scripts/build_skill.py --src <stringers 仓库>
+
+# ---------------------------------------------------------------- 依赖
+collector/node_modules/
+
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---------------------------------------------------------------- 本地环境 / 备份
+.env
+.env.*
+*.bak
+*.orig
+*.swp
+*~
+
+# ---------------------------------------------------------------- 原站残留（不入库）
+# acct.original.js 是 stringers.io 的账号脚本，含原站代码与手机号登录逻辑。
+# open 模式不产出它；切回 key / phone 模式才需要（build_site.py 会提示缺失）。
+src/pages/acct.original.js
+
+# ---------------------------------------------------------------- macOS / 编辑器
+.DS_Store
+.idea/
+.vscode/

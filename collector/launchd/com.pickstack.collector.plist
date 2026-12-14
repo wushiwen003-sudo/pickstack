@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.pickstack.collector</string>
+
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/bash</string>
+		<string>/Users/pico/Documents/workbuddy/spaces/2026_12_08_11-47-55/stringers-clone/collector/launchd/run.sh</string>
+	</array>
+
+	<key>WorkingDirectory</key>
+	<string>/Users/pico/Documents/workbuddy/spaces/2026_12_08_11-47-55/stringers-clone</string>
+
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
+
+	<!-- 每天凌晨 03:00 跑一次 -->
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>3</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+	</dict>
+
+	<key>RunAtLoad</key>
+	<false/>
+
+	<key>StandardOutPath</key>
+	<string>/Users/pico/Documents/workbuddy/spaces/2026_12_08_11-47-55/stringers-clone/data/raw/self/logs/launchd.out.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/pico/Documents/workbuddy/spaces/2026_12_08_11-47-55/stringers-clone/data/raw/self/logs/launchd.err.log</string>
+
+	<key>ProcessType</key>
+	<string>Background</string>
+</dict>
+</plist>

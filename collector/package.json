@@ -1,0 +1,22 @@
+{
+  "name": "pickstack-collector",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pickstack 自研数据采集管线：公开、免登录数据源（App Store / Google Play / Meta 广告库 / GitHub）",
+  "main": "collect.mjs",
+  "scripts": {
+    "smoke": "node collect.mjs --smoke",
+    "all": "node collect.mjs --source all",
+    "appstore": "node collect.mjs --source appstore",
+    "play": "node collect.mjs --source play",
+    "meta": "node collect.mjs --source meta",
+    "github": "node collect.mjs --source github"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.1.0"
+  }
+}

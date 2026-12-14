@@ -1,0 +1,1547 @@
+{
+  "apps_breakdown": {
+    "by_category": {
+      "AI图片修图": 42,
+      "AI聊天助手": 42,
+      "AI视频": 43,
+      "AI陪伴角色聊天": 42,
+      "AI音乐": 40,
+      "VPN安全": 40,
+      "专注自律": 40,
+      "乐器音乐学习": 42,
+      "习惯打卡": 40,
+      "体育赛事": 40,
+      "借贷现金": 40,
+      "健身": 40,
+      "医疗健康": 41,
+      "壁纸小组件": 41,
+      "天气": 41,
+      "学习辅导": 41,
+      "宗教信仰": 42,
+      "家庭定位": 41,
+      "扫描PDF": 41,
+      "文件工具": 41,
+      "游戏辅助": 42,
+      "漫画": 41,
+      "直播社交": 43,
+      "相机拍照": 41,
+      "短剧": 42,
+      "社交通讯": 41,
+      "约会交友": 44,
+      "网文阅读": 44,
+      "菜谱": 42,
+      "视频剪辑": 41
+    },
+    "by_store": {
+      "ios": 1379,
+      "play": 1544
+    },
+    "distinct": {
+      "app_id": 324,
+      "developer": 2289,
+      "name": 2588,
+      "store_app_id_pairs": 326
+    },
+    "duplicate_store_name_groups": 8,
+    "flags": {
+      "ads_active": 26,
+      "ads_checked": 591,
+      "has_iap": 1519,
+      "is_game": 0,
+      "on_grossing": 324,
+      "researched": 295,
+      "rev_is_floor": 6
+    },
+    "with_app_id": 324,
+    "with_release_date": 315,
+    "with_url": 324
+  },
+  "apps_distribution": {
+    "age_days": {
+      "label": "上架天数",
+      "max": 6626,
+      "mean": 2897.3091,
+      "min": 3,
+      "n": 2844,
+      "quantiles": {
+        "p25": 1339,
+        "p5": 310,
+        "p50": 2762,
+        "p75": 4287,
+        "p90": 5413,
+        "p95": 5835,
+        "p99": 6310
+      },
+      "zero_or_null": 79
+    },
+    "dev_apps": {
+      "label": "同开发者 App 数",
+      "max": 148,
+      "mean": 5.9251,
+      "min": 1,
+      "n": 2923,
+      "quantiles": {
+        "p25": 1,
+        "p5": 1,
+        "p50": 2,
+        "p75": 5,
+        "p90": 13,
+        "p95": 27,
+        "p99": 56
+      },
+      "zero_or_null": 0
+    },
+    "dev_rev": {
+      "label": "同开发者合计月收入",
+      "max": 103659807,
+      "mean": 3236057.3226,
+      "min": 263,
+      "n": 2923,
+      "quantiles": {
+        "p25": 336075,
+        "p5": 57292,
+        "p50": 931608,
+        "p75": 2495471,
+        "p90": 7559596,
+        "p95": 12940020,
+        "p99": 36660663
+      },
+      "zero_or_null": 0
+    },
+    "downloads_month": {
+      "label": "月下载量",
+      "max": 86817653,
+      "mean": 630820.0894,
+      "min": 0,
+      "n": 2921,
+      "quantiles": {
+        "p25": 21958,
+        "p5": 6084,
+        "p50": 71684,
+        "p75": 245654,
+        "p90": 900359,
+        "p95": 1937242,
+        "p99": 9027385
+      },
+      "zero_or_null": 4
+    },
+    "growth_pct": {
+      "label": "近 7 天评分增速 %",
+      "max": 1612.1,
+      "mean": 5.971,
+      "min": 0.0,
+      "n": 2888,
+      "quantiles": {
+        "p25": 0.4,
+        "p5": 0.0,
+        "p50": 0.9,
+        "p75": 2.4,
+        "p90": 6.7,
+        "p95": 14.6,
+        "p99": 78.3
+      },
+      "zero_or_null": 225
+    },
+    "rating": {
+      "label": "评分（0–5）",
+      "max": 5.0,
+      "mean": 4.4558,
+      "min": 1.11,
+      "n": 2541,
+      "quantiles": {
+        "p25": 4.32,
+        "p5": 3.66,
+        "p50": 4.58,
+        "p75": 4.73,
+        "p90": 4.82,
+        "p95": 4.86,
+        "p99": 4.91
+      },
+      "zero_or_null": 382
+    },
+    "ratings": {
+      "label": "评分数",
+      "max": 249625909,
+      "mean": 1299902.7147,
+      "min": 2,
+      "n": 2902,
+      "quantiles": {
+        "p25": 26811,
+        "p5": 3462,
+        "p50": 99792,
+        "p75": 414803,
+        "p90": 1561757,
+        "p95": 3864182,
+        "p99": 21480741
+      },
+      "zero_or_null": 21
+    },
+    "ratings_new_30d": {
+      "label": "近 30 天新增评分数",
+      "max": 3517216,
+      "mean": 48491.4969,
+      "min": 0,
+      "n": 324,
+      "quantiles": {
+        "p25": 441,
+        "p5": 0,
+        "p50": 2511,
+        "p75": 14663,
+        "p90": 59310,
+        "p95": 142590,
+        "p99": 1012835
+      },
+      "zero_or_null": 2616
+    },
+    "rev": {
+      "label": "估算月收入（美元）",
+      "max": 27607934,
+      "mean": 1181392.3017,
+      "min": 263,
+      "n": 2923,
+      "quantiles": {
+        "p25": 211769,
+        "p5": 44986,
+        "p50": 558085,
+        "p75": 1154230,
+        "p90": 2334577,
+        "p95": 3921718,
+        "p99": 15025964
+      },
+      "zero_or_null": 0
+    },
+    "rev_hi": {
+      "label": "估算月收入上界",
+      "max": 72895068,
+      "mean": 1988780.9583,
+      "min": 1318,
+      "n": 2923,
+      "quantiles": {
+        "p25": 401187,
+        "p5": 107289,
+        "p50": 948979,
+        "p75": 1823280,
+        "p90": 3635171,
+        "p95": 5833115,
+        "p99": 25561730
+      },
+      "zero_or_null": 0
+    },
+    "rev_lo": {
+      "label": "估算月收入下界",
+      "max": 212242,
+      "mean": 41905.0558,
+      "min": 90,
+      "n": 2923,
+      "quantiles": {
+        "p25": 20503,
+        "p5": 3909,
+        "p50": 39087,
+        "p75": 57685,
+        "p90": 74769,
+        "p95": 87866,
+        "p99": 151531
+      },
+      "zero_or_null": 0
+    }
+  },
+  "db": "data/pickstack.db",
+  "db_bytes": 43511808,
+  "derived": {
+    "ad_libs": 1,
+    "ads_distinct_apps": 222,
+    "ads_source_hosts": {
+      "www.facebook.com": 814
+    },
+    "ads_with_teardown_report": 115,
+    "docs_paths": [
+      "/about",
+      "/ads/index",
+      "/all",
+      "/apps/index",
+      "/aso/index",
+      "/brands/index",
+      "/ext/index",
+      "/flows/index",
+      "/github/index",
+      "/hot/index",
+      "/index",
+      "/llms.txt",
+      "/m/index",
+      "/motion/index",
+      "/plays/index",
+      "/preflight/index",
+      "/reports",
+      "/skills/index",
+      "/start",
+      "/styles/index",
+      "/today",
+      "/tools/index",
+      "/web/index"
+    ],
+    "flows_reviews_total_sum": 54931,
+    "flows_with_reviews": 137,
+    "mcp_tools_with_text": [
+      "feed",
+      "list_early_apps",
+      "list_waves",
+      "plays",
+      "search_flows"
+    ],
+    "meta": {
+      "imported_apps": "2923",
+      "ncat": "74",
+      "ncat_claimed": "98716",
+      "snap": "2026-12-13",
+      "total_apps": "2923",
+      "total_apps_claimed": "551277"
+    },
+    "notebooks": 59,
+    "notebooks_domains": {
+      "ads": 7,
+      "aso": 7,
+      "growth": 8,
+      "motion": 4,
+      "onboarding": 7,
+      "paywall": 9,
+      "preflight": 2,
+      "pricing": 7,
+      "ui": 8
+    },
+    "notebooks_evidence_sum": 48880,
+    "notebooks_note": "notebooks 表由 scripts/build_notebooks.py 从库内真实数据生成；ask_anything(action=list|grep|read) 可读",
+    "notes": 0,
+    "plays_count": 52,
+    "plays_products_sum": 291,
+    "presets": {
+      "ads_active": 388,
+      "early_birds": 42,
+      "fresh_100k": 118,
+      "fresh_10k": 40,
+      "play_top": 1544,
+      "top_all": 2923,
+      "top_ios": 1379
+    },
+    "reports_external_links": [
+      "https://komako.io/p/worth-batch1-577c5c/",
+      "https://komako.io/p/worth-report-2026-11-3058d1/what-is-worth-building-2026-11.pdf"
+    ],
+    "reviews": 0,
+    "reviews_note": "库内没有 reviews / comments 表；仅有 flows.reviews_total 的差评结构计数",
+    "waves_apps_sum": 1461
+  },
+  "display": {
+    "ad_libs": "1 个",
+    "apps": "2,923",
+    "apps_zh": "2,923",
+    "notebooks": "59",
+    "notes": "0",
+    "plays": "52",
+    "reports": "2",
+    "reviews": "0（库内无评论表）",
+    "reviews_zh": "0",
+    "waves": "229"
+  },
+  "generated_at": "2026-12-14T22:28:52",
+  "generator": "scripts/build_stats.py",
+  "note": "本文件所有数字均由数据库实际聚合得出，不含任何宣称值。",
+  "tables": {
+    "ad_anti": {
+      "fields": {
+        "name": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "why": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "name",
+          "filled": 1.0
+        },
+        {
+          "column": "why",
+          "filled": 1.0
+        }
+      ],
+      "rows": 10
+    },
+    "ad_plays": {
+      "fields": {
+        "ad_ids": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "apps": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "body": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "cats": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "essence": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "execution": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "hits": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "max_days": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "median_days": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "pitfall": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "psychology": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "slug": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "snippet": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "title": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "slug",
+          "filled": 1.0
+        },
+        {
+          "column": "title",
+          "filled": 1.0
+        },
+        {
+          "column": "essence",
+          "filled": 1.0
+        }
+      ],
+      "rows": 26
+    },
+    "ads": {
+      "fields": {
+        "app": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "cat": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "days": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "dur": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "id": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "jpg": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "plays": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "report": {
+          "filled": 0.1413,
+          "null_or_empty": 0.8587
+        },
+        "rev": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "tier": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "title": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "url": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "report",
+          "filled": 0.1413
+        },
+        {
+          "column": "id",
+          "filled": 1.0
+        },
+        {
+          "column": "app",
+          "filled": 1.0
+        }
+      ],
+      "rows": 814
+    },
+    "apps": {
+      "fields": {
+        "ads_active": {
+          "filled": 0.2022,
+          "null_or_empty": 0.7978
+        },
+        "ads_checked": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "age_days": {
+          "filled": 0.973,
+          "null_or_empty": 0.027
+        },
+        "app_id": {
+          "filled": 0.1108,
+          "null_or_empty": 0.8892
+        },
+        "category": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "dev_apps": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "dev_rev": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "developer": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "downloads_month": {
+          "filled": 0.9993,
+          "null_or_empty": 0.0007
+        },
+        "extra": {
+          "filled": 0.1108,
+          "null_or_empty": 0.8892
+        },
+        "genre": {
+          "filled": 0.1108,
+          "null_or_empty": 0.8892
+        },
+        "grade": {
+          "filled": 0.0174,
+          "null_or_empty": 0.9826
+        },
+        "growth_pct": {
+          "filled": 0.988,
+          "null_or_empty": 0.012
+        },
+        "has_iap": {
+          "filled": 0.5303,
+          "null_or_empty": 0.4697
+        },
+        "icon": {
+          "filled": 0.9446,
+          "null_or_empty": 0.0554
+        },
+        "is_game": {
+          "filled": 0.1108,
+          "null_or_empty": 0.8892
+        },
+        "key": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "name": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "on_grossing": {
+          "filled": 0.1108,
+          "null_or_empty": 0.8892
+        },
+        "page": {
+          "filled": 0.0174,
+          "null_or_empty": 0.9826
+        },
+        "price": {
+          "filled": 0.9719,
+          "null_or_empty": 0.0281
+        },
+        "rating": {
+          "filled": 0.8693,
+          "null_or_empty": 0.1307
+        },
+        "ratings": {
+          "filled": 0.9928,
+          "null_or_empty": 0.0072
+        },
+        "ratings_new_30d": {
+          "filled": 0.1108,
+          "null_or_empty": 0.8892
+        },
+        "release_date": {
+          "filled": 0.1078,
+          "null_or_empty": 0.8922
+        },
+        "researched": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "rev": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "rev_hi": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "rev_lo": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "spark": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "store": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "url": {
+          "filled": 0.1108,
+          "null_or_empty": 0.8892
+        },
+        "us_grossing_cat": {
+          "filled": 0.7602,
+          "null_or_empty": 0.2398
+        },
+        "us_grossing_overall": {
+          "filled": 0.1139,
+          "null_or_empty": 0.8861
+        },
+        "what": {
+          "filled": 0.9997,
+          "null_or_empty": 0.0003
+        },
+        "why": {
+          "filled": 0.0174,
+          "null_or_empty": 0.9826
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "grade",
+          "filled": 0.0174
+        },
+        {
+          "column": "why",
+          "filled": 0.0174
+        },
+        {
+          "column": "page",
+          "filled": 0.0174
+        }
+      ],
+      "rows": 2923
+    },
+    "appstore_apps": {
+      "rows": 581
+    },
+    "appstore_charts": {
+      "rows": 299
+    },
+    "aso_apps": {
+      "fields": {
+        "age": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "cat": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "dev": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "dl": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "flow": {
+          "filled": 0.111,
+          "null_or_empty": 0.889
+        },
+        "ico": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "id": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "one": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "plays": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "rat": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "ratn": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "rev": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "scnt": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "sl": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "sub": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "thumbs": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "title": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "tl": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "tone": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "vid": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "flow",
+          "filled": 0.111
+        },
+        {
+          "column": "id",
+          "filled": 1.0
+        },
+        {
+          "column": "title",
+          "filled": 1.0
+        }
+      ],
+      "rows": 1000
+    },
+    "aso_patterns": {
+      "fields": {
+        "body": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "slug": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "summary": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "title": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "slug",
+          "filled": 1.0
+        },
+        {
+          "column": "title",
+          "filled": 1.0
+        },
+        {
+          "column": "summary",
+          "filled": 1.0
+        }
+      ],
+      "rows": 22
+    },
+    "brands": {
+      "fields": {
+        "acc": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "bg": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "body": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "cat": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "hue": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "laws": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "mode": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "name": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "notes": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "pal": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "shots": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "slug": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "soul": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "slug",
+          "filled": 1.0
+        },
+        {
+          "column": "name",
+          "filled": 1.0
+        },
+        {
+          "column": "cat",
+          "filled": 1.0
+        }
+      ],
+      "rows": 300
+    },
+    "categories": {
+      "fields": {
+        "category": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "d90": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "fresh": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "n": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "top": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "category",
+          "filled": 1.0
+        },
+        {
+          "column": "n",
+          "filled": 1.0
+        },
+        {
+          "column": "fresh",
+          "filled": 1.0
+        }
+      ],
+      "rows": 74
+    },
+    "design_skills": {
+      "fields": {
+        "cat": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "lic": {
+          "filled": 0.148,
+          "null_or_empty": 0.852
+        },
+        "name": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "repo": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "scope": {
+          "filled": 0.0,
+          "null_or_empty": 1.0
+        },
+        "slug": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "summary": {
+          "filled": 0.0,
+          "null_or_empty": 1.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "scope",
+          "filled": 0.0
+        },
+        {
+          "column": "summary",
+          "filled": 0.0
+        },
+        {
+          "column": "lic",
+          "filled": 0.148
+        }
+      ],
+      "rows": 743
+    },
+    "docs": {
+      "fields": {
+        "body": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "path": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "title": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "path",
+          "filled": 1.0
+        },
+        {
+          "column": "title",
+          "filled": 1.0
+        },
+        {
+          "column": "body",
+          "filled": 1.0
+        }
+      ],
+      "rows": 23
+    },
+    "flow_screens": {
+      "fields": {
+        "buttons": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "file": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "grp": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "idx": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "slug": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "stage": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "texts": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "title": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "url": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "slug",
+          "filled": 1.0
+        },
+        {
+          "column": "idx",
+          "filled": 1.0
+        },
+        {
+          "column": "file",
+          "filled": 1.0
+        }
+      ],
+      "rows": 1757
+    },
+    "flows": {
+      "fields": {
+        "ads": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "age_days": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "backlash_pct": {
+          "filled": 0.6928,
+          "null_or_empty": 0.3072
+        },
+        "backlash_quote": {
+          "filled": 0.7289,
+          "null_or_empty": 0.2711
+        },
+        "card_url": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "category": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "developer": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "dl": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "key": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "name": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "pricing": {
+          "filled": 0.6205,
+          "null_or_empty": 0.3795
+        },
+        "rating": {
+          "filled": 0.9518,
+          "null_or_empty": 0.0482
+        },
+        "ratings": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "release_date": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "rev": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "reviews_neg": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "reviews_pay_neg": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "reviews_total": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "screen_count": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "slug": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "wave": {
+          "filled": 0.1145,
+          "null_or_empty": 0.8855
+        },
+        "wow_pct": {
+          "filled": 0.7711,
+          "null_or_empty": 0.2289
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "wave",
+          "filled": 0.1145
+        },
+        {
+          "column": "pricing",
+          "filled": 0.6205
+        },
+        {
+          "column": "backlash_pct",
+          "filled": 0.6928
+        }
+      ],
+      "rows": 166
+    },
+    "github_repos": {
+      "rows": 228
+    },
+    "mcp_tools": {
+      "fields": {
+        "args": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "text": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "tool": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "tool",
+          "filled": 1.0
+        },
+        {
+          "column": "args",
+          "filled": 1.0
+        },
+        {
+          "column": "text",
+          "filled": 1.0
+        }
+      ],
+      "rows": 5
+    },
+    "meta": {
+      "fields": {
+        "k": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "v": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "k",
+          "filled": 1.0
+        },
+        {
+          "column": "v",
+          "filled": 1.0
+        }
+      ],
+      "rows": 6
+    },
+    "meta_ads": {
+      "rows": 50
+    },
+    "motions": {
+      "fields": {
+        "category": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "crop": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "en": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "expo_code": {
+          "filled": 0.97,
+          "null_or_empty": 0.03
+        },
+        "featured": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "mid": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "play_url": {
+          "filled": 0.66,
+          "null_or_empty": 0.34
+        },
+        "poster": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "slug": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "swiftui_code": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "tags": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "tier": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "title": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "tone": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "play_url",
+          "filled": 0.66
+        },
+        {
+          "column": "expo_code",
+          "filled": 0.97
+        },
+        {
+          "column": "slug",
+          "filled": 1.0
+        }
+      ],
+      "rows": 100
+    },
+    "notebooks": {
+      "rows": 59
+    },
+    "play_apps": {
+      "rows": 250
+    },
+    "play_charts": {
+      "rows": 1063
+    },
+    "plays": {
+      "fields": {
+        "body": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "category": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "essence": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "last_verified": {
+          "filled": 0.8077,
+          "null_or_empty": 0.1923
+        },
+        "limits": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "n_products": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "rank": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "slug": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "steps": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "title": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "verified": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "last_verified",
+          "filled": 0.8077
+        },
+        {
+          "column": "slug",
+          "filled": 1.0
+        },
+        {
+          "column": "title",
+          "filled": 1.0
+        }
+      ],
+      "rows": 52
+    },
+    "presets": {
+      "fields": {
+        "filters": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "items": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "name": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "total": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "name",
+          "filled": 1.0
+        },
+        {
+          "column": "filters",
+          "filled": 1.0
+        },
+        {
+          "column": "total",
+          "filled": 1.0
+        }
+      ],
+      "rows": 7
+    },
+    "stores": {
+      "fields": {
+        "key": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "raw": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "shots": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "key",
+          "filled": 1.0
+        },
+        {
+          "column": "shots",
+          "filled": 1.0
+        },
+        {
+          "column": "raw",
+          "filled": 1.0
+        }
+      ],
+      "rows": 818
+    },
+    "styles": {
+      "fields": {
+        "body": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "colors": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "components": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "description": {
+          "filled": 0.9934,
+          "null_or_empty": 0.0066
+        },
+        "name": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "primary_color": {
+          "filled": 0.9169,
+          "null_or_empty": 0.0831
+        },
+        "rounded": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "slug": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "spacing": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "typography": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "primary_color",
+          "filled": 0.9169
+        },
+        {
+          "column": "description",
+          "filled": 0.9934
+        },
+        {
+          "column": "slug",
+          "filled": 1.0
+        }
+      ],
+      "rows": 301
+    },
+    "waves": {
+      "fields": {
+        "apps": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "median_age": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "n_apps": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "n_earning": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "name": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "top_app": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        },
+        "top_rev": {
+          "filled": 1.0,
+          "null_or_empty": 0.0
+        }
+      },
+      "lowest_filled": [
+        {
+          "column": "name",
+          "filled": 1.0
+        },
+        {
+          "column": "n_apps",
+          "filled": 1.0
+        },
+        {
+          "column": "n_earning",
+          "filled": 1.0
+        }
+      ],
+      "rows": 229
+    }
+  }
+}

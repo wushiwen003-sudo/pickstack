@@ -1,0 +1,34 @@
+MIT License
+
+Copyright (c) 2026 wushiwen003-sudo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+本许可只覆盖本仓库的【代码与文档】。
+
+【数据】不在本许可范围内，版权归各自原始权利人所有，详见 docs/DATA_PROVENANCE.md：
+  - data/pickstack.db 及其重建产物中，来自第三方公开站点（stringers.io 等）
+    的抓取内容归原权利人所有，本项目不主张任何权利；
+  - App 名称、图标、截图、广告素材、UI 拆解文字归对应开发者 / 品牌所有；
+  - skill/ 目录下的 Skill 结构源自开源项目 komako-workshop/stringers（MIT），
+    该部分版权归其原作者所有，本仓库仅做品牌化与接口适配。
+
+发布者若要把本仓库作为自己的项目对外发布，请在发布前把上面的版权行替换为
+实际的版权主体（个人姓名或组织名）。
