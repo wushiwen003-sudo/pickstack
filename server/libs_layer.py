@@ -22,12 +22,24 @@ def _j(s, default):
 
 
 class LibsLayer:
-    def __init__(self, db_path):
+    """垂类库查询层。
+
+    两种后端：
+      - 默认 `LibsLayer(db_path)` 走本机 sqlite3
+      - `LibsLayer(backend=D1Layer(...))` 走 Cloudflare D1（见 cloudflare/d1_layer.py）
+    backend 只要实现 q / q1 / has / count 即可，其余方法全走这四个。
+    """
+
+    def __init__(self, db_path=None, backend=None):
         self.db_path = db_path
-        self._local = threading.local()
+        self._backend = backend
+        # threading 在 Pyodide 里不可用（可导入但不工作），所以只有本机后端才建
+        self._local = threading.local() if backend is None else None
 
     @property
     def con(self):
+        if self._backend is not None:
+            raise RuntimeError('D1 后端没有同步连接对象，用 q() / q1()')
         c = getattr(self._local, 'con', None)
         if c is None:
             c = sqlite3.connect(self.db_path)
@@ -37,9 +49,13 @@ class LibsLayer:
         return c
 
     def q(self, sql, args=()):
+        if self._backend is not None:
+            return self._backend.q(sql, args)
         return self.con.execute(sql, args).fetchall()
 
     def q1(self, sql, args=()):
+        if self._backend is not None:
+            return self._backend.q1(sql, args)
         r = self.con.execute(sql, args).fetchone()
         return r[0] if r else None
 
