@@ -30,21 +30,26 @@ sys.path.insert(0, os.path.join(ROOT, 'server'))
 
 try:
     from brand import (B, BRAND, SITE, INSTALL, STATS, SLUG, TOOL, ORIGIN,
-                       KEY_ENV, KEY_FILE, REPO)
+                       API_ORIGIN, KEY_ENV, KEY_FILE, REPO)
 except ImportError:  # 独立分发时没有 brand.py，退回内置默认
     B = {}
     BRAND = {'name': 'Pickstack', 'name_zh': '值得做'}
-    SITE = {'origin': 'https://pickstack.dev', 'domain': 'pickstack.dev'}
+    SITE = {'origin': 'https://pickstack-web.hh7516428.workers.dev',
+            'domain': 'pickstack-web.hh7516428.workers.dev'}
     INSTALL = {'key_env': 'PICKSTACK_API_KEY', 'key_file': '~/.config/pickstack/key',
-               'key_prefix': 'wt_', 'skill_repo': 'pickstack/pickstack',
+               'key_prefix': 'wt_', 'skill_repo': 'wushiwen003-sudo/pickstack',
                'db_name': 'pickstack', 'tool_name': 'pickstack'}
     STATS = {'apps': '52.5 万', 'reviews': '1,241 万'}
     SLUG = 'pickstack'
     TOOL = 'pickstack'
-    ORIGIN = 'https://pickstack.dev'
+    ORIGIN = 'https://pickstack-web.hh7516428.workers.dev'
+    # API 与静态站分域部署：/api/* 只在 Worker 上，静态站没有。
+    # 独立分发时没有 brand.py，这两个地址必须在这里跟上部署拓扑，
+    # 否则 `pickstack call` 会打到静态站并 404。
+    API_ORIGIN = 'https://pickstack.hh7516428.workers.dev'
     KEY_ENV = 'PICKSTACK_API_KEY'
     KEY_FILE = '~/.config/pickstack/key'
-    REPO = 'pickstack/pickstack'
+    REPO = 'wushiwen003-sudo/pickstack'
 
 NAME = BRAND['name']
 KEY_PREFIX = INSTALL.get('key_prefix', 'wt_')
@@ -56,14 +61,27 @@ AUTH = (B.get('auth') or {}).get('mode', 'open') if isinstance(B, dict) else 'op
 # 站点地址可覆盖：环境变量 <SLUG>_ORIGIN（如 PICKSTACK_ORIGIN=http://127.0.0.1:8787）
 # 或全局参数 --origin。serve 起本地服务后用它自检 / 调工具。
 ORIGIN_ENV = '%s_ORIGIN' % SLUG.upper()
+API_ORIGIN_ENV = '%s_API_ORIGIN' % SLUG.upper()
 
 
-def set_origin(o):
-    """覆盖站点地址（去掉末尾斜杠）。"""
-    global ORIGIN
+def set_origin(o, api=None):
+    """覆盖站点 / API 地址（去掉末尾斜杠）。
+
+    分域部署时两者不同：站点给静态页，API 给 /api/*。只给一个（--origin 或
+    PICKSTACK_ORIGIN）时 API 也跟着走同一个地址 —— 那是同域部署或本机
+    serve 的场景。PICKSTACK_API_ORIGIN 可以单独把 API 指到别处。
+    """
+    global ORIGIN, API_ORIGIN
     if o:
         ORIGIN = o.rstrip('/')
+        API_ORIGIN = ORIGIN
+    if api:
+        API_ORIGIN = api.rstrip('/')
     return ORIGIN
+
+
+def api_base():
+    return API_ORIGIN
 
 
 # ------------------------------------------------------------------ Key 管理
@@ -128,7 +146,13 @@ def effective_key(explicit=None):
 # ------------------------------------------------------------------ HTTP
 
 def http(path, payload=None, key=None, timeout=90):
-    url = path if path.startswith('http') else ORIGIN + path
+    # /api/* 只在 API 服务上；分域部署时静态站没有这些路径
+    if path.startswith('http'):
+        url = path
+    elif path.startswith('/api/'):
+        url = API_ORIGIN + path
+    else:
+        url = ORIGIN + path
     data = json.dumps(payload).encode('utf-8') if payload is not None else None
     headers = {'User-Agent': UA, 'Accept': 'application/json'}
     if data:
@@ -211,7 +235,7 @@ def cmd_call(a):
     k, src = effective_key(a.key)
     code, body = post_tool(a.tool, args, k)
     if code == 0:
-        print('连不上 %s：%s' % (ORIGIN, body), file=sys.stderr)
+        print('连不上 %s：%s' % (API_ORIGIN, body), file=sys.stderr)
         return 1
     code, body = tool_text(code, body)
     sys.stdout.write(body if body.endswith('\n') else body + '\n')
@@ -231,7 +255,7 @@ def cmd_query(a):
         return 2
     code, body = post_tool('query_sql', {'sql': a.sql}, k)
     if code == 0:
-        print('连不上 %s：%s' % (ORIGIN, body), file=sys.stderr)
+        print('连不上 %s：%s' % (API_ORIGIN, body), file=sys.stderr)
         return 1
     code, body = tool_text(code, body)
     sys.stdout.write(body if body.endswith('\n') else body + '\n')
@@ -276,7 +300,7 @@ def cmd_whoami(a):
         return 1
     code, body = http('/api/tools', key=k, timeout=30)
     if code == 0:
-        print('连不上 %s：%s' % (ORIGIN, body))
+        print('连不上 %s：%s' % (API_ORIGIN, body))
         return 1
     if code != 200:
         print('Key 无效或服务端不可达（HTTP %s）：%s' % (code, body[:160]))
@@ -287,7 +311,7 @@ def cmd_whoami(a):
     except ValueError:
         j = {}
     tools = j.get('tools') or []
-    print('服务端：%s' % ORIGIN)
+    print('服务端：%s' % API_ORIGIN)
     print('工具：%d 个（鉴权模式 %s）' % (len(tools), j.get('auth') or AUTH))
     return 0
 
@@ -327,6 +351,7 @@ def cmd_doctor(a):
     print('%s CLI 自检\n' % NAME)
     print('  Python      %s' % sys.version.split()[0])
     print('  站点        %s' % ORIGIN)
+    print('  API         %s' % API_ORIGIN)
 
     k, src = effective_key()
     if AUTH == 'open':
@@ -375,6 +400,7 @@ def cmd_doctor(a):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog=TOOL, description='%s（%s）CLI' % (NAME, BRAND['name_zh']))
+    ap.add_argument('--api-origin', help='API 地址（默认同 --origin，可用 %s 环境变量）' % API_ORIGIN_ENV)
     ap.add_argument('--origin', help='站点地址（默认 https://%s，可用 %s 环境变量）'
                     % (SITE.get('domain', ''), ORIGIN_ENV))
     sub = ap.add_subparsers(dest='cmd')
@@ -422,7 +448,8 @@ def main(argv=None):
     p.set_defaults(fn=cmd_doctor)
 
     a = ap.parse_args(argv)
-    set_origin(a.origin or os.environ.get(ORIGIN_ENV))
+    set_origin(a.origin or os.environ.get(ORIGIN_ENV),
+               a.api_origin or os.environ.get(API_ORIGIN_ENV))
     if not getattr(a, 'fn', None):
         ap.print_help()
         return 0

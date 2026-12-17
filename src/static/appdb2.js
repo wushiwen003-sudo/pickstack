@@ -2,7 +2,11 @@
 (function () {
   'use strict';
 
-  var API = '/api/appdb2/';
+  /* API 根地址。占位符 {{api_origin}} 在构建时由 build_site.py 替换：
+     - 本机开发 / 同域部署 → 空串，走相对路径
+     - 静态站与 API 分域（Cloudflare 上就是这种）→ 填 Worker 的完整 origin
+     这么设计是为了不把部署拓扑写死在前端里。 */
+  var API = ('{{api_origin}}' || '').replace(/\/+$/, '') + '/api/appdb2/';
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {

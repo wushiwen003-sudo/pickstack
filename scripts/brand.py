@@ -36,6 +36,9 @@ SLUG = BRAND.get('slug') or re.sub(r'[^a-z0-9]+', '-', NAME.lower()).strip('-')
 TOOL = INSTALL.get('tool_name') or (SLUG[:-1] if SLUG.endswith('s') and len(SLUG) > 3 else SLUG)
 ORIGIN = SITE['origin'].rstrip('/')
 DOMAIN = SITE['domain']
+# API 服务地址：空 = 与静态站同域。分域部署（Cloudflare 上就是）时填
+# Worker 的 origin，否则页面里所有 /api/* 链接都会指向静态站并 404。
+API_ORIGIN = ((B.get('api') or {}).get('origin') or ORIGIN).rstrip('/')
 KEY_ENV = INSTALL['key_env']
 KEY_FILE = INSTALL['key_file']
 KEY_DIR = os.path.dirname(KEY_FILE)
@@ -57,6 +60,14 @@ def _rules():
     rules = [
         # --- 仓库 / 包名 / 路径（最长最先）
         ('github.com/komako-workshop/stringers', 'github.com/' + REPO),
+        # 历史上源文件里写死过虚拟仓库 pickstack/pickstack（账号下并不存在）。
+        # 留这条兜底：任何残留都会被改成 config 里的真实仓库。
+        ('github.com/pickstack/pickstack', 'github.com/' + REPO),
+        ('pickstack/pickstack', REPO),
+        # 历史上源文件里写死过虚拟仓库 pickstack/pickstack（账号下并不存在）。
+        # 留这条兜底：任何残留都会被改成 config 里的真实仓库。
+        ('github.com/pickstack/pickstack', 'github.com/' + REPO),
+        ('pickstack/pickstack', REPO),
         ('komako-workshop/stringers', REPO),
         ('io.github.komako-workshop/stringers', 'io.github.%s/%s' % (REPO_OWNER, SLUG)),
         ('~/.config/stringers/key', KEY_FILE),
@@ -72,6 +83,11 @@ def _rules():
         ('STRINGER_', TOOL.upper() + '_'),
         # --- 域名
         ('https://stringers.io/en/start.html', ORIGIN + '/start.html'),
+        # API 分域部署时，/api/* 要指向 API 服务而不是静态站。必须排在
+        # 下面通用的 'https://stringers.io' 之前（长串优先），否则会被它
+        # 先吃掉，agent 拿到一个静态站上 404 的地址。
+        ('https://stringers.io/api/', API_ORIGIN + '/api/'),
+        ('http://stringers.io/api/', API_ORIGIN + '/api/'),
         ('https://stringers.io', ORIGIN),
         ('http://stringers.io', ORIGIN),
         ('stringers.io', DOMAIN),

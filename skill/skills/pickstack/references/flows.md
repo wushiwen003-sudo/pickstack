@@ -1,4 +1,4 @@
-# Onboarding & Paywall Teardown Track (`pickstack.dev/flows/`)
+# Onboarding & Paywall Teardown Track (`pickstack-web.hh7516428.workers.dev/flows/`)
 
 Use this track when the user wants to design, redesign, benchmark, or implement a mobile app **onboarding flow**, **subscription paywall**, **pricing tiers**, **trial timeline**, **exit-intent offer**, or **pre-paywall permission / rating sequence**.
 
@@ -8,13 +8,13 @@ All references in this library (166+ earning apps, 1,757+ real iPhone screens) p
 
 1. **Fastest path:** fetch the compact index (~20KB, includes `mrr_usd`, `main_paywall`, `backlash_pct`, `flags`, and `pricing`):
    ```bash
-   curl -s https://pickstack.dev/flows/index.tsv
+   curl -s https://pickstack-web.hh7516428.workers.dev/flows/index.tsv
    ```
    Then pull the exact `FLOW.md` cards for your 2–3 closest apps (zero login):
    ```bash
-   curl -s https://pickstack.dev/flows/cards/<slug>.md
+   curl -s https://pickstack-web.hh7516428.workers.dev/flows/cards/<slug>.md
    ```
-2. **Or query via API (`search_flows` / `get_flow`):** call `POST https://pickstack.dev/api/call` with `{"tool":"search_flows","args":{"q":"..."}}`.
+2. **Or query via API (`search_flows` / `get_flow`):** call `POST https://pickstack.hh7516428.workers.dev/api/call`  with `{"tool":"search_flows","args":{"q":"..."}}`.
 
 ### How to pick the right benchmarks (Revenue × Backlash Discipline)
 - Never pick benchmarks by revenue alone. Always check **`backlash_pct`** in `index.tsv` (and the 1★ review quote in `get_flow` when available):
@@ -24,12 +24,12 @@ All references in this library (166+ earning apps, 1,757+ real iPhone screens) p
 
 ## Step 2 — Inspect ONLY the key screenshot URLs you need
 
-Each `FLOW.md` gives you a 1-line-per-screen objective table with direct full-resolution screenshot URLs (`https://pickstack.dev/flows/img/<slug>/NN.jpg`).
+Each `FLOW.md` gives you a 1-line-per-screen objective table with direct full-resolution screenshot URLs (`https://pickstack-web.hh7516428.workers.dev/flows/img/<slug>/NN.jpg`).
 
 - Read the full table first so you understand step count, pacing, permission/rating placement, pricing tiers, and exit offers without blowing context tokens.
 - When you are **writing UI code** (not just a quick text spec), download and visually inspect **1–2 key paywall screenshots** to calibrate hierarchy, spacing, and plan-card density:
   ```bash
-  curl -s https://pickstack.dev/flows/img/<slug>/<NN>.jpg -o /tmp/pickstack-flow-<slug>-<NN>.jpg
+  curl -s https://pickstack-web.hh7516428.workers.dev/flows/img/<slug>/<NN>.jpg -o /tmp/pickstack-flow-<slug>-<NN>.jpg
   ```
 - Never copy the reference app's brand, copy verbatim, or dark patterns — extract structural patterns and adapt them to the user's actual product and value proposition.
 

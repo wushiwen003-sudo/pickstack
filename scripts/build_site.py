@@ -22,6 +22,8 @@ from mcp_tools import TOOL_NAMES  # noqa: E402
 
 TOOL_TOTAL = len(TOOL_NAMES)
 AUTH = (B.get('auth') or {}).get('mode', 'open')
+# API 根地址：空 = 与静态站同域（本机开发走相对路径）；分域部署时填 Worker origin
+API_ORIGIN = ((B.get('api') or {}).get('origin') or '').rstrip('/')
 # 命令行工具名（与 cli/ 下 CLI 的 prog 一致）
 CLI_NAME = TOOL or INSTALL.get('tool_name') or SLUG
 
@@ -156,6 +158,8 @@ def tpl(s, extra=None):
     ctx = {
         'brand': BRAND['name'], 'brand_zh': BRAND['name_zh'],
         'domain': SITE['domain'], 'origin': SITE['origin'],
+        # API 分域部署时 /api/* 要指向 API 服务；同域部署时两者相同
+        'api_origin': API_ORIGIN or SITE['origin'].rstrip('/'),
         'repo': INSTALL['skill_repo'], 'install_cmd': INSTALL['install_cmd'],
         'key_env': INSTALL['key_env'], 'key_file': INSTALL['key_file'],
         'key_prefix': INSTALL['key_prefix'],
@@ -291,8 +295,13 @@ def prompt_key(k):
 
 
 def access_snippet():
-    """无鉴权模式下展示给用户的两种接入方式（装 Skill / 用 CLI）。"""
-    origin = SITE['origin'].rstrip('/')
+    """无鉴权模式下展示给用户的两种接入方式（装 Skill / 用 CLI）。
+
+    REST 那行用 API_ORIGIN 而不是 SITE['origin']：静态站与 API 分域部署时
+    （Cloudflare 上就是），站点域名下没有 /api/*，照 site.origin 写会让
+    agent 拿到一个 404 的地址。API_ORIGIN 为空时退回同域。
+    """
+    origin = API_ORIGIN or SITE['origin'].rstrip('/')
     return (
         '# 方式一：装 Skill（推荐）\n'
         '%s\n\n'
@@ -466,6 +475,18 @@ def build_md_html(pages):
     return made, live, dead
 
 
+def _inject_api_origin(js):
+    """把 appdb2.js 里的 {{api_origin}} 换成配置值。
+
+    占位符留在源码里，本机开发时是空串（走相对路径），线上分域部署时是
+    Worker 的 origin —— 部署拓扑不该写死在前端源码里。
+    """
+    if '{{api_origin}}' not in js:
+        raise SystemExit('appdb2.js 里找不到 {{api_origin}} 占位符，'
+                         '前端会拿到字面量字符串当 URL。')
+    return js.replace('{{api_origin}}', API_ORIGIN)
+
+
 def build_appdb():
     """App 库 SPA。"""
     html = read('pages/appdb.html')
@@ -481,7 +502,7 @@ def build_appdb():
     html = truthify(html)   # 宣称数字改真实口径
     write('appdb/index.html', html)
     write('appdb2.css', brand_apply(read('static/appdb2.css')))
-    write('appdb2.js', brand_apply(read('static/appdb2.js')))
+    write('appdb2.js', _inject_api_origin(brand_apply(read('static/appdb2.js'))))
     return len(html)
 
 

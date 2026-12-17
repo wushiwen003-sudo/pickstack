@@ -1,16 +1,16 @@
-# Open-Source Design Skills Track (`pickstack.dev/en/skills/` · `pickstack.dev/skills/`)
+# Open-Source Design Skills Track (`pickstack-web.hh7516428.workers.dev/en/skills/` · `pickstack-web.hh7516428.workers.dev/skills/`)
 
 Use this track when the user wants to **find, shortlist, compare, or pair open-source design Skills** for their AI coding agent — UI, landing pages, motion, video, slides, diagrams, posters — wants to "de-AI" or upgrade visuals by installing a Skill, or asks whether a specific design Skill is worth installing (找 / 挑 / 筛 / 配设计 Skill、开源设计 Skill、看设计 Skill 对比).
 
 The library is **743 open-source design Skills, each run on the same brief with and without the Skill**: 723 recommendable test cards plus a 20-entry excluded list — **free, zero login**. You act as a **selection advisor**: shortlist and explain, **never install a Skill and never modify the user's code**. Do not recommend from memory — **a name with no `cards/<slug>.md` file must never appear in a recommendation**.
 
-**Reply in the language the user wrote in.** Chinese question → answer in Chinese and build the link on `https://pickstack.dev/skills/`. English question → answer in English end to end (reasons, caveats, and the link's `q` / `s` / `w` / `tags`; the cards are written in Chinese, so translate their conclusions) and build the link on `https://pickstack.dev/en/skills/`.
+**Reply in the language the user wrote in.** Chinese question → answer in Chinese and build the link on `https://pickstack-web.hh7516428.workers.dev/skills/`. English question → answer in English end to end (reasons, caveats, and the link's `q` / `s` / `w` / `tags`; the cards are written in Chinese, so translate their conclusions) and build the link on `https://pickstack-web.hh7516428.workers.dev/en/skills/`.
 
 ## 1. Fetch the local card cache (~0.3s, reused for 24h)
 
 ```bash
 D=/tmp/pickstack-skills
-[ -n "$(find $D/.stamp -mmin -1440 2>/dev/null)" ] && [ -d $D/cards ] || { rm -rf $D; mkdir -p $D && curl -fsSL https://pickstack.dev/skills/data/skills-cards.tar.gz | tar -xz -C $D && touch $D/.stamp; }
+[ -n "$(find $D/.stamp -mmin -1440 2>/dev/null)" ] && [ -d $D/cards ] || { rm -rf $D; mkdir -p $D && curl -fsSL https://pickstack-web.hh7516428.workers.dev/skills/data/skills-cards.tar.gz | tar -xz -C $D && touch $D/.stamp; }
 ls $D/cards | wc -l    # expect 723
 ```
 
@@ -73,7 +73,7 @@ W = [                                                # one per slug in P, no |
     "reason 5",
 ]
 TAGS = "新消费饮品,苹果风,视差滚动"                    # 3–4 tags, may be empty
-BASE = "https://pickstack.dev/en/skills/" if LANG == "en" else "https://pickstack.dev/skills/"
+BASE = "https://pickstack-web.hh7516428.workers.dev/en/skills/" if LANG == "en" else "https://pickstack-web.hh7516428.workers.dev/skills/"
 slugs = [x.strip() for x in P.split(",") if x.strip()]
 miss = [x for x in slugs if not os.path.isfile(f"cards/{x}.md")]
 assert not miss, f"MISSING: {miss}"

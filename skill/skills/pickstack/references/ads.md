@@ -1,4 +1,4 @@
-# Promo Videos & Winning Ad Plays Track (`pickstack.dev/en/ads/` · `pickstack.dev/ads/`)
+# Promo Videos & Winning Ad Plays Track (`pickstack-web.hh7516428.workers.dev/en/ads/` · `pickstack-web.hh7516428.workers.dev/ads/`)
 
 Use this track when the user wants to **write short-form promo video scripts**, **find winning ad hooks**, **plan UGC / faceless screen-recording launch videos**, **repurpose an app's core demo into 3–5 swappable hooks**, or **study what Meta / TikTok / Reels video ads actually keep running profitably** for mobile apps.
 
@@ -13,7 +13,7 @@ Before touching ad templates, inspect the current workspace (README, screens, pa
 
 ## Step 2 — Pick 2–3 fitting Creative Plays & fetch real teardowns (zero login, play-first, low-token)
 
-**Language:** use `https://pickstack.dev/ads/` (Chinese) when the user works in Chinese and `https://pickstack.dev/en/ads/` (English) otherwise. Paths below are identical under both; only the prefix changes.
+**Language:** use `https://pickstack-web.hh7516428.workers.dev/ads/` (Chinese) when the user works in Chinese and `https://pickstack-web.hh7516428.workers.dev/en/ads/` (English) otherwise. Paths below are identical under both; only the prefix changes.
 
 **No workspace clutter:** never create download folders or scratch files inside the user's workspace (no `.dl/`, `tmp/`, `downloads/`, or similar). Read `.md` files straight from `curl -s` stdout. If something must be saved (the JSON index, an MP4), write it only under `/tmp/pickstack-ads/`.
 
@@ -22,11 +22,11 @@ Before touching ad templates, inspect the current workspace (README, screens, pa
 1. Pick 2–3 play IDs from the table below (it is already in context; no fetch needed to choose).
 2. Read those plays (~3–6KB each). Each one holds the psychology, execution micro-craft, pitfalls, **and links to its top 10 longest-running winning ad teardowns**:
    ```bash
-   curl -s https://pickstack.dev/en/ads/plays/<play-id>.md
+   curl -s https://pickstack-web.hh7516428.workers.dev/en/ads/plays/<play-id>.md
    ```
 3. Read 2–3 of the ad teardowns linked from those plays (~1,600 chars each: second-by-second table + 3 micro-craft insights):
    ```bash
-   curl -s https://pickstack.dev/en/ads/reports/<ad-id>.md
+   curl -s https://pickstack-web.hh7516428.workers.dev/en/ads/reports/<ad-id>.md
    ```
 
 That is enough for most requests. Do **not** fetch the full index by default.
@@ -34,13 +34,13 @@ That is enough for most requests. Do **not** fetch the full index by default.
 **Only when the user needs strict filtering** (faceless only → `tier == "A_faceless_screen"`, a specific category → `cat`, zero third-party IP → `ip == false`, minimum days live, etc.), download the full index (814 ads, ~540KB) to `/tmp` and filter it locally. Never `curl` it to stdout or `cat` it — print only the rows you need:
 
 ```bash
-mkdir -p /tmp/pickstack-ads && curl -s https://pickstack.dev/en/ads/ads_814_index.json -o /tmp/pickstack-ads/index.json
+mkdir -p /tmp/pickstack-ads && curl -s https://pickstack-web.hh7516428.workers.dev/en/ads/ads_814_index.json -o /tmp/pickstack-ads/index.json
 python3 -c "import json;A=json.load(open('/tmp/pickstack-ads/index.json'))['ads'];[print(a['id'],a['days'],a['cat'],a['app'],','.join(a['plays']),sep=' | ') for a in sorted((a for a in A if a['tier']=='A_faceless_screen' and not a['ip']),key=lambda a:-a['days'])[:15]]"
 ```
 
 Adjust the `if` clause as needed (e.g. `a['cat']=='Fitness'`, `'result-first' in a['plays']`). Ad fields: `id`, `app`, `title`, `cat`, `days`, `rev`, `dur`, `tier` (`A_faceless_screen` / `B_light_pov` / `C_ugc_talking` …), `ip`, `plays`, `one`, `url`. Then `curl -s` the matching `reports/<ad-id>.md` as in step 3.
 
-**Raw MP4** (only when pacing or framing must be inspected visually): `https://pickstack.dev/media/mv/<ad-id>.mp4` — save to `/tmp/pickstack-ads/<ad-id>.mp4`, never into the workspace.
+**Raw MP4** (only when pacing or framing must be inspected visually): `https://pickstack-web.hh7516428.workers.dev/media/mv/<ad-id>.mp4` — save to `/tmp/pickstack-ads/<ad-id>.mp4`, never into the workspace.
 
 ### The 26 Parallel Creative Plays (pick 2–3 that fit the product's truth — no hierarchy, combine freely)
 

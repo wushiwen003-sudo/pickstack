@@ -69,7 +69,7 @@ python3 cli/pickstack.py --origin http://127.0.0.1:8787 call list_waves '{}'
 python3 cli/pickstack.py --origin http://127.0.0.1:8787 doctor   # 自检
 
 # 5. 装 Skill（发给 AI，或自己跑）
-npx skills add pickstack/pickstack
+npx skills add wushiwen003-sudo/pickstack
 ```
 
 也可以直接打 REST：
@@ -374,7 +374,7 @@ Chrome 路径可用 `CHROME_PATH` 覆盖。
 - [ ] `health_check.py` 尚无历史快照基线；未接定时巡检
 - [ ] `collector` 定时任务未加载
 - [ ] CI 环境没有数据库，`health_check.py` 无法在 CI 跑（见 `.github/workflows/ci.yml` 的处理方式）
-- [ ] 尚未 `git commit` / 从未 push —— 远程仓库 `pickstack/pickstack` 不存在
+- [x] 已推送到 `wushiwen003-sudo/pickstack`（公开仓库）
 
 ---
 

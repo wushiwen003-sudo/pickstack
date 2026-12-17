@@ -7,13 +7,13 @@
 ## 从 GitHub 安装 Skill
 
 ```bash
-npx skills add pickstack/pickstack
+npx skills add wushiwen003-sudo/pickstack
 ```
 
 或把下面这句直接发给你的 AI（Claude Code / Cursor / Codex / Trae / Windsurf / Cline）：
 
 ```
-请帮我运行 npx skills add pickstack/pickstack 安装 Pickstack，装好后告诉我现在能帮我做哪些事。
+请帮我运行 npx skills add wushiwen003-sudo/pickstack 安装 Pickstack，装好后告诉我现在能帮我做哪些事。
 ```
 
 ## 装好之后
@@ -26,7 +26,7 @@ AI 有两种调法，二选一：
 **1. 用 CLI（推荐）** —— 仓库里自带一个零依赖的 Python 3 CLI：
 
 ```bash
-git clone https://github.com/pickstack/pickstack
+git clone https://github.com/wushiwen003-sudo/pickstack
 python3 pickstack/cli/pickstack.py tools                       # 看有哪些工具 + JSON schema
 python3 pickstack/cli/pickstack.py call list_waves '{}'       # 调一个工具
 ```
@@ -34,11 +34,11 @@ python3 pickstack/cli/pickstack.py call list_waves '{}'       # 调一个工具
 **2. 直接打 REST 接口** —— 同一个后端，body 是 `{"tool":"...","args":{...}}`，响应是纯文本：
 
 ```bash
-curl -sX POST https://pickstack.dev/api/call \
+curl -sX POST https://pickstack.hh7516428.workers.dev/api/call \
   -H 'Content-Type: application/json' \
   -d '{"tool":"list_waves","args":{}}'
 
-curl -s https://pickstack.dev/api/tools      # 机器可读的工具清单
+curl -s https://pickstack.hh7516428.workers.dev/api/tools      # 机器可读的工具清单
 ```
 
 ## 目录

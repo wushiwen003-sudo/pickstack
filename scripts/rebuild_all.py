@@ -54,6 +54,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # (脚本名, 是否必须, 说明)
 STEPS = [
     ('fix_md_agent_note', True, '修 raw/md 里的过时接入话术'),
+    ('fix_md_tool_count', True, '把 raw/md 里写死的工具数改成实际值'),
     ('build_db', True, 'App 库（apps / categories / stores / presets / docs / meta）'),
     ('build_libs', True, '垂类库（styles / motions / flows / ads / aso / brands）'),
     ('imp_plays', True, '打法 plays'),
@@ -75,6 +76,7 @@ NEEDS = {
     'imp_self': ['data/raw/self'],
     'imp_md': ['data/raw/md'],
     'fix_md_agent_note': ['data/raw/md/start.md'],
+    'fix_md_tool_count': ['data/raw/md'],
 }
 
 # 可选步骤缺底料时跳过，其余步骤缺底料直接中止。

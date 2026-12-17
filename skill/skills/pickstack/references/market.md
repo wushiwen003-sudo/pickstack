@@ -15,21 +15,21 @@ Without the CLI, call the same REST endpoint directly — body is `{"tool":"..."
 the response is plain text:
 
 ```bash
-curl -sX POST https://pickstack.dev/api/call \
+curl -sX POST https://pickstack.hh7516428.workers.dev/api/call \
   -H 'Content-Type: application/json' \
   -d '{"tool":"search_flows","args":{"q":"<keyword>","limit":10}}'
 ```
 
 All 40 tools are available: `ad_anti_patterns`, `ask_anything`, `check_aso_keywords`, `compare_apps`, `feed`, `flow_stats`, `get_ad_teardown`, `get_app`, `get_aso_teardown`, `get_brand`, `get_flow`, `get_github_repo`, `get_motion`, `get_reviews`, `get_style`, `get_wave`, `libs_overview`, `list_apps`, `list_early_apps`, `list_waves`, `plays`, `publish_board`, `query_sql`, `research_app`, `search_ad_plays`, `search_apps`, `search_aso_patterns`, `search_brands`, `search_design_skills`, `search_directions`, `search_ext_products`, `search_flows`, `search_github`, `search_hot_products`, `search_meta_ads`, `search_motions`, `search_preflight`, `search_store_charts`, `search_styles`, `search_web_products`.
 
-`GET https://pickstack.dev/api/tools` returns the machine-readable tool list with JSON schemas
+`GET https://pickstack.hh7516428.workers.dev/api/tools` returns the machine-readable tool list with JSON schemas
 (`{"tools":[...],"auth":"open"}`).
 
 **Errors:** an unknown tool returns HTTP 404 with the full tool list; a malformed
 body returns 400. `query_sql` accepts read-only `SELECT` / `WITH` only — any write
 keyword is rejected.
 
-## What the database covers (`https://pickstack.dev`)
+## What the database covers (`https://pickstack-web.hh7516428.workers.dev`)
 
 A commercial intelligence library focused on mobile apps, made of five complementary data layers that chain as "find a direction → validate the product → track changes → find the playbook":
 
@@ -44,7 +44,7 @@ A commercial intelligence library focused on mobile apps, made of five complemen
 
 ## Tool list
 
-全部 40 个工具无鉴权开放（`pickstack call <tool> '<json>'`，或 `POST https://pickstack.dev/api/call`）。
+全部 40 个工具无鉴权开放（`pickstack call <tool> '<json>'`，或 `POST https://pickstack.hh7516428.workers.dev/api/call`）。
 
 | 工具 | 说明 |
 | --- | --- |

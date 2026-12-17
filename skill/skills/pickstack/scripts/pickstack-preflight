@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """pickstack-preflight: a deterministic, read-only App Store preflight scanner.
-Standard library only, one file. Part of pickstack/pickstack (MIT).
+Standard library only, one file. Part of wushiwen003-sudo/pickstack (MIT).
 
   pickstack-preflight [PROJECT_DIR]          scan an iOS / Expo / React Native / Flutter app
   pickstack-preflight . --json               machine-readable report on stdout

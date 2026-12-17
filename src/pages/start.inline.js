@@ -38,7 +38,7 @@ document.querySelectorAll('.fr-p').forEach(function (c) {
   function cfgText() {
     if (typeof ACCESS_TEXT === 'string' && ACCESS_TEXT) return ACCESS_TEXT;
     return '# 方式一：装 Skill（推荐）\n' +
-      (typeof INSTALL_CMD === 'string' && INSTALL_CMD ? INSTALL_CMD : 'npx skills add pickstack/pickstack') +
+      (typeof INSTALL_CMD === 'string' && INSTALL_CMD ? INSTALL_CMD : '') +
       '\n\n# 方式二：用 CLI\n' + CLI_NAME + ' tools\n' +
       CLI_NAME + " call list_waves '{}'\n" +
       CLI_NAME + ' query "SELECT name FROM apps LIMIT 5"';
@@ -65,7 +65,7 @@ document.querySelectorAll('.fr-p').forEach(function (c) {
     var ta = v.querySelector('textarea');
     ta.value = cfgText();
     v.querySelector('#wa-skill').textContent =
-      (typeof INSTALL_CMD === 'string' && INSTALL_CMD) ? INSTALL_CMD : 'npx skills add pickstack/pickstack';
+      (typeof INSTALL_CMD === 'string' && INSTALL_CMD) ? INSTALL_CMD : '';
     v.querySelector('#wa-cli').textContent =
       CLI_NAME + ' tools　·　' + CLI_NAME + " call list_waves '{}'　·　" + CLI_NAME + ' query "SELECT ..."';
     v.querySelector('.wa-x').onclick = function () { v.remove(); };

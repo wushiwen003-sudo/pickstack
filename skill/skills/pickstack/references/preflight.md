@@ -11,7 +11,7 @@ Three steps, in order. The scanner decides what is wrong; you do not guess, and 
 1. The bundled copy: `<skill-dir>/scripts/pickstack-preflight`, where `<skill-dir>` is the directory that holds this skill's `SKILL.md` (this file is `<skill-dir>/references/preflight.md`). In a Claude Code plugin install that is `${CLAUDE_PLUGIN_ROOT}/skills/pickstack/scripts/pickstack-preflight`.
 2. `pickstack-preflight` already on `PATH` (the user installed it themselves).
 
-**Do not download the scanner.** Never `curl` / `wget` it from a branch URL, never pipe a download into a shell, and never install it into `~/.local/bin` or change file permissions on the user's behalf. If neither copy exists (you are running outside an installed skill), stop and ask the user to install the skill (`npx skills add pickstack/pickstack`) or `git clone https://github.com/pickstack/pickstack` and review the checkout — ideally a tagged release or a pinned commit — then run `python3 <clone>/cli/pickstack-preflight`.
+**Do not download the scanner.** Never `curl` / `wget` it from a branch URL, never pipe a download into a shell, and never install it into `~/.local/bin` or change file permissions on the user's behalf. If neither copy exists (you are running outside an installed skill), stop and ask the user to install the skill (`npx skills add wushiwen003-sudo/pickstack`) or `git clone https://github.com/wushiwen003-sudo/pickstack` and review the checkout — ideally a tagged release or a pinned commit — then run `python3 <clone>/cli/pickstack-preflight`.
 
 Run it from the app's root with `python3` (no execute bit or install needed):
 

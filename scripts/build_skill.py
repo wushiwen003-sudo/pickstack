@@ -25,7 +25,7 @@ OUT = os.path.join(ROOT, 'skill')
 
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from brand import (  # noqa: E402
-    B, BRAND, INSTALL, SCALE, SLUG as NAME, ORIGIN,
+    B, BRAND, INSTALL, SCALE, SLUG as NAME, ORIGIN, API_ORIGIN,
     KEY_ENV, KEY_FILE, REPO, TOOL, apply as brand_replace,
 )
 
@@ -193,14 +193,14 @@ Without the CLI, call the same REST endpoint directly — body is `{{"tool":"...
 the response is plain text:
 
 ```bash
-curl -sX POST {ORIGIN}/api/call \\
+curl -sX POST {API_ORIGIN}/api/call \\
   -H 'Content-Type: application/json' \\
   -d '{{"tool":"search_flows","args":{{"q":"<keyword>","limit":10}}}}'
 ```
 
 All {TOOL_TOTAL} tools are available: {', '.join('`%s`' % t for t in TRIAL_OPEN)}.
 
-`GET {ORIGIN}/api/tools` returns the machine-readable tool list with JSON schemas
+`GET {API_ORIGIN}/api/tools` returns the machine-readable tool list with JSON schemas
 (`{{"tools":[...],"auth":"open"}}`).
 
 **Errors:** an unknown tool returns HTTP 404 with the full tool list; a malformed
@@ -210,10 +210,10 @@ keyword is rejected.
     return f"""## How to query (works with OR without an API key)
 
 1. **If `{KEY_ENV}` is configured (recommended — full {TOOL_TOTAL} tools, high daily quota, no restart needed):**
-   Read the key from the `{KEY_ENV}` environment variable or `{KEY_FILE}`, and call `POST {ORIGIN}/api/call` with a Bearer header:
+   Read the key from the `{KEY_ENV}` environment variable or `{KEY_FILE}`, and call `POST {API_ORIGIN}/api/call` with a Bearer header:
    ```bash
    KEY="${{{KEY_ENV}:-$(cat {KEY_FILE} 2>/dev/null)}}"
-   curl -sX POST {ORIGIN}/api/call \\
+   curl -sX POST {API_ORIGIN}/api/call \\
      -H "Authorization: Bearer $KEY" \\
      -H "Content-Type: application/json" \\
      -d '{{"tool":"search_apps","args":{{"query":"<keyword or niche>","limit":10}}}}'
@@ -226,7 +226,7 @@ keyword is rejected.
 
 2. **If `{KEY_ENV}` is not configured yet — the read-only subset still works ({len(TRIAL_OPEN)} tools):**
    ```bash
-   curl -sX POST {ORIGIN}/api/call \\
+   curl -sX POST {API_ORIGIN}/api/call \\
      -H 'Content-Type: application/json' \\
      -d '{{"tool":"ask_anything","args":{{"pattern":"paywall|RPD"}}}}'
    ```
@@ -299,7 +299,7 @@ def tool_list_block():
     out = ['## Tool list', '']
     if AUTH == 'open':
         out += ['全部 %d 个工具无鉴权开放（`%s call <tool> \'<json>\'`，或 `POST %s/api/call`）。'
-                % (TOOL_TOTAL, TOOL, ORIGIN), '',
+                % (TOOL_TOTAL, TOOL, API_ORIGIN), '',
                 '| 工具 | 说明 |', '| --- | --- |']
         for n, perm, desc in rows:
             out.append('| `%s` | %s |' % (n, desc))
@@ -385,7 +385,7 @@ def build(src):
                        'Run `%s tools` to list every tool with its JSON schema, then '
                        '`%s call <tool> \'<json args>\'` (or `POST %s/api/call` with '
                        '`{"tool":"...","args":{...}}`; `GET %s/api/tools` returns the tool list).'
-                       % (TOOL_TOTAL, TOOL, TOOL, ORIGIN, ORIGIN),
+                       % (TOOL_TOTAL, TOOL, TOOL, API_ORIGIN, API_ORIGIN),
                        skill, flags=re.S)
         # 路由表里「Works zero-login: …」的说法在无鉴权下是废话，去掉前缀
         skill = skill.replace('Works zero-login and offline:', 'Works offline:')
@@ -414,6 +414,11 @@ def build(src):
         p = os.path.join(ref_dst, fn)
         with open(p, encoding='utf-8') as f:
             t = f.read()
+        # 顺序要紧：mcp_free 会把 /mcp/trial/call 改写成 /api/call，而
+        # brand_replace 的 API 分域规则只认 stringers.io/api/。先跑
+        # brand_replace 的话，域名已经变成站点域名，API 规则就再也命中不了，
+        # 产物里会留下指向静态站的 /api/* 死链。所以先 mcp_free 再换品牌。
+        t = mcp_free(t)
         t = brand_replace(t)
         if fn == 'market.md':
             # 替换接口章节与工具表
@@ -422,7 +427,6 @@ def build(src):
         t = truthify(t)   # 宣称数字改数据库实际口径
         if AUTH == 'open':
             t = open_mode_clean(t)
-        t = mcp_free(t)   # 纯 Skill + CLI：清掉上游残留的 MCP 端点 / 话术
         if not t.endswith('\n'):
             t += '\n'
         with open(p, 'w', encoding='utf-8') as f:
@@ -508,9 +512,9 @@ python3 {REPO.split('/')[-1]}/{cli_path} call list_waves '{{}}'       # 调一�
 **2. 直接打 REST 接口** —— 同一个后端，body 是 `{{"tool":"...","args":{{...}}}}`，响应是纯文本：
 
 ```bash
-curl -sX POST {ORIGIN}/api/call \\\n  -H 'Content-Type: application/json' \\\n  -d '{{"tool":"list_waves","args":{{}}}}'
+curl -sX POST {API_ORIGIN}/api/call \\\n  -H 'Content-Type: application/json' \\\n  -d '{{"tool":"list_waves","args":{{}}}}'
 
-curl -s {ORIGIN}/api/tools      # 机器可读的工具清单
+curl -s {API_ORIGIN}/api/tools      # 机器可读的工具清单
 ```
 """
     else:
@@ -520,7 +524,7 @@ curl -s {ORIGIN}/api/tools      # 机器可读的工具清单
 外加每天 {TRIAL_DAILY} 次 App 库试查。
 
 调工具用 CLI（`python3 {cli_path} tools` / `python3 {cli_path} call <tool> '<json>'`）
-或直接 `POST {ORIGIN}/api/call`（body `{{"tool":"...","args":{{...}}}}`）。
+或直接 `POST {API_ORIGIN}/api/call`（body `{{"tool":"...","args":{{...}}}}`）。
 
 ## 解锁全量数据
 

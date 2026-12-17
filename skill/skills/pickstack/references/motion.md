@@ -1,4 +1,4 @@
-# Mobile Motion Track (`pickstack.dev/motion/`)
+# Mobile Motion Track (`pickstack-web.hh7516428.workers.dev/motion/`)
 
 Use this track when the user wants to add, upgrade, or prototype **on-device 60fps mobile animations, micro-interactions, spring physics, gesture drawers, celebratory feedback, 3D card tilts, kinetic typography, shader materials, or living AI orbs** in **SwiftUI** or **Expo / React Native**.
 
@@ -9,7 +9,7 @@ All 100 motions in this library are brand-neutral, single-file, on-device 60fps 
 Download the full 100-motion catalog (~21KB TSV) to a temp file so terminal output is never truncated:
 
 ```bash
-curl -fsS https://pickstack.dev/motion/index.tsv -o /tmp/pickstack-motion-index.tsv
+curl -fsS https://pickstack-web.hh7516428.workers.dev/motion/index.tsv -o /tmp/pickstack-motion-index.tsv
 ```
 
 *Columns: `slug`, `tier` (`signature` | `essential`), `category`, `interactive` (`1` | `0`), `gesture` (`tap` | `drag` | `hold` | `ambient`), `title` (ZH), `en` (EN), `stacks` (`swiftui,expo` | `swiftui`), `swiftui_code`, `expo_code`.*
@@ -34,17 +34,17 @@ curl -fsS https://pickstack.dev/motion/index.tsv -o /tmp/pickstack-motion-index.
 1. Match the user's request by **`category`**, **`gesture`** (`tap` / `drag` / `hold` / `ambient`), and target **`stacks`** (`swiftui` or `expo`).
    - Prefer `essential` for core UI primitives (counters, buttons, menus, sheets, navigation) and `signature` for hero moments (AI orbs, shaders, 3D cards, onboarding centerpieces).
    - When the user is exploring options (not naming a specific slug), present **3 distinct candidates** with clickable live interactive preview links so they can play with the feel in their browser right away:
-     - English: `https://pickstack.dev/en/motion/?m=<slug>`
-     - Chinese: `https://pickstack.dev/motion/?m=<slug>`
-     - Full gallery: `https://pickstack.dev/en/motion/` (ZH: `https://pickstack.dev/motion/`)
+     - English: `https://pickstack-web.hh7516428.workers.dev/en/motion/?m=<slug>`
+     - Chinese: `https://pickstack-web.hh7516428.workers.dev/motion/?m=<slug>`
+     - Full gallery: `https://pickstack-web.hh7516428.workers.dev/en/motion/` (ZH: `https://pickstack-web.hh7516428.workers.dev/motion/`)
 2. Once the user picks a motion — or immediately if they asked you to implement a specific effect right now — fetch the exact single-file source:
    - **SwiftUI:**
      ```bash
-     curl -fsS https://pickstack.dev/motion/code/swiftui/<slug>.swift -o /tmp/pickstack-motion-<slug>.swift
+     curl -fsS https://pickstack-web.hh7516428.workers.dev/motion/code/swiftui/<slug>.swift -o /tmp/pickstack-motion-<slug>.swift
      ```
    - **Expo / React Native:**
      ```bash
-     curl -fsS https://pickstack.dev/motion/code/expo/<slug>.tsx -o /tmp/pickstack-motion-<slug>.tsx
+     curl -fsS https://pickstack-web.hh7516428.workers.dev/motion/code/expo/<slug>.tsx -o /tmp/pickstack-motion-<slug>.tsx
      ```
    *(Verify the `stacks` column first — 97/100 motions have both `swiftui` and `expo`; 3 are SwiftUI-only, in which case port the spring parameters and animation curve cleanly to `react-native-reanimated` rather than failing.)*
 

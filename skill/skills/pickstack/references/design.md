@@ -1,4 +1,4 @@
-# Mobile UI Design Track (`pickstack.dev/styles/`)
+# Mobile UI Design Track (`pickstack-web.hh7516428.workers.dev/styles/`)
 
 Give any mobile app (SwiftUI, Expo / React Native, Flutter) an intentional, non-AI-slop visual identity backed by iOS Simulator-rendered `DESIGN.md` style specs and 4-screen demo strips.
 
@@ -19,7 +19,7 @@ Do **not** ask "would you like to pick a style?" as an empty extra turn. Go stra
 
 1. Fetch the compact Visual-DNA index to a local file (avoids terminal truncation):
    ```bash
-   curl -fsS https://pickstack.dev/styles/index.tsv -o /tmp/pickstack-index.tsv
+   curl -fsS https://pickstack-web.hh7516428.workers.dev/styles/index.tsv -o /tmp/pickstack-index.tsv
    ```
    *(Columns: `slug`, `tier`, `mode`, `variants`, `accent`, `skeleton`, `mood`, `material`, `typeface`, `reskin_fits`. `variants` is `light+dark`, `light`, or `dark` — which color schemes the `DESIGN.md` defines. Every row is an iOS Simulator-rendered demo style with a full numerical `DESIGN.md` card and 4-screen reference strip. Rows are shuffled inside `S` / `A` / `B` craft tiers — never rely on row order.)*
 
@@ -35,7 +35,7 @@ Do **not** ask "would you like to pick a style?" as an empty extra turn. Go stra
 
 3. **Visually inspect 1–2 matching skeleton contact sheets (whenever you can view images):**
    ```bash
-   curl -fsS https://pickstack.dev/styles/sheets/<skeleton>.jpg -o /tmp/pickstack-sheet-<skeleton>.jpg
+   curl -fsS https://pickstack-web.hh7516428.workers.dev/styles/sheets/<skeleton>.jpg -o /tmp/pickstack-sheet-<skeleton>.jpg
    ```
    Open the 1–2 downloaded sheets (each displays up to 20 representative iOS Simulator-rendered home screens for that skeleton with `<slug>` printed on every tile, pre-shuffled to remove position bias — the full pool for every skeleton lives in `/tmp/pickstack-index.tsv`). Cross-check `/tmp/pickstack-index.tsv` to shortlist **10 diverse, high-craft styles** that actually look great together for this brief:
    - Prefer `S` and `A` tiers; skip `native` (the user already has `skip` for native defaults).
@@ -45,16 +45,16 @@ Do **not** ask "would you like to pick a style?" as an empty extra turn. Go stra
 
 4. Present ONE concise message that puts the **10-style visual board** and the **full gallery** right at the top, followed by your top 3 highlights in plain text:
    - Chinese users:
-     - 10-style board: `https://pickstack.dev/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>`
-     - Full gallery (300+ styles): `https://pickstack.dev/styles/`
+     - 10-style board: `https://pickstack-web.hh7516428.workers.dev/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>`
+     - Full gallery (300+ styles): `https://pickstack-web.hh7516428.workers.dev/styles/`
    - English users:
-     - 10-style board: `https://pickstack.dev/en/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>`
-     - Full gallery (300+ styles): `https://pickstack.dev/en/styles/`
+     - 10-style board: `https://pickstack-web.hh7516428.workers.dev/en/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>`
+     - Full gallery (300+ styles): `https://pickstack-web.hh7516428.workers.dev/en/styles/`
    - Message shape (write it in the user's language, using the matching pair of links above):
      ```
      I shortlisted 10 styles for this app (4 iOS demo screens each — click one to copy, or tick multiple to compare previews):
-     https://pickstack.dev/en/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>
-     Or browse all 300+ styles: https://pickstack.dev/en/styles/
+     https://pickstack-web.hh7516428.workers.dev/en/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>
+     Or browse all 300+ styles: https://pickstack-web.hh7516428.workers.dev/en/styles/
 
      Top 3 standouts:
      1. <Name> (light) — <the vibe, and why it fits this app>
@@ -73,12 +73,12 @@ The card (`DESIGN.md`) is the exact numerical spec, and the 4-screen reference i
 
 1. Fetch ONLY that style's card via a temp file first so a 404 never clobbers or deletes an existing `DESIGN.md`:
    ```bash
-   curl -fsS https://pickstack.dev/styles/cards/<slug>.md -o /tmp/pickstack-card.md && mv /tmp/pickstack-card.md DESIGN.md || { rm -f /tmp/pickstack-card.md; echo "STYLE_NOT_FOUND"; }
+   curl -fsS https://pickstack-web.hh7516428.workers.dev/styles/cards/<slug>.md -o /tmp/pickstack-card.md && mv /tmp/pickstack-card.md DESIGN.md || { rm -f /tmp/pickstack-card.md; echo "STYLE_NOT_FOUND"; }
    ```
    If `STYLE_NOT_FOUND` is printed, ask the user for the exact slug shown in the gallery instead of continuing. Otherwise read `DESIGN.md` in full before writing code.
 2. **View the 4-screen reference image (default whenever you can inspect images):**
    ```bash
-   curl -fsS https://pickstack.dev/styles/refs/<slug>.jpg -o /tmp/pickstack-ref-<slug>.jpg
+   curl -fsS https://pickstack-web.hh7516428.workers.dev/styles/refs/<slug>.jpg -o /tmp/pickstack-ref-<slug>.jpg
    ```
    Open and view `/tmp/pickstack-ref-<slug>.jpg` before coding to calibrate visual weight, spacing density, and component proportions.
    - Exact colors, font sizes, radii, and spacing always come from `DESIGN.md`, not from eyeballing the image.

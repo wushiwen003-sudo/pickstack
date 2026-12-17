@@ -30,6 +30,16 @@ dist/
 # ---------------------------------------------------------------- 依赖
 collector/node_modules/
 
+# Cloudflare Workers 本地环境（cf / pywrangler 产出，可重建）
+node_modules/
+package-lock.json
+python_modules/
+pylock.toml
+.venv-workers/
+.cloudflare/
+.wrangler/
+
+
 # ---------------------------------------------------------------- Python
 __pycache__/
 *.py[cod]

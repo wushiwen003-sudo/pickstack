@@ -8,11 +8,11 @@
     "logo": "/logos/brand.svg",
     "twitter": "@pickstack_cn",
     "twitter_en": "@pickstackhq",
-    "github": "pickstack/pickstack"
+    "github": "wushiwen003-sudo/pickstack"
   },
   "site": {
-    "domain": "pickstack.dev",
-    "origin": "https://pickstack.dev",
+    "domain": "pickstack-web.hh7516428.workers.dev",
+    "origin": "https://pickstack-web.hh7516428.workers.dev",
     "title": "接入你的 AI · {{brand}} {{brand_zh}}",
     "description": "代码 AI 帮你写了，做什么、怎么设计、怎么过审让 {{brand}} 帮你定。一行命令装进 Claude Code、Cursor、Codex 或 Trae，全部 {{tools}} 个工具无需登录、无需 API Key 即可调用。",
     "og_image": "/og/site.png",
@@ -20,9 +20,13 @@
     "locale": "zh-CN",
     "support_en": true
   },
+  "api": {
+    "_comment": "API 服务地址。空 = 与静态站同域（走相对路径，本机开发用）。静态站与 API 分域部署时填 Worker 的 origin。改完跑 python3 scripts/build_site.py。注意 site.origin 决定页面里所有绝对链接（SEO / agent 抓取用），必须填用户实际能打开的地址，否则全站链接指向不存在的域名。",
+    "origin": "https://pickstack.hh7516428.workers.dev"
+  },
   "install": {
     "db_name": "pickstack",
-    "skill_repo": "pickstack/pickstack",
+    "skill_repo": "wushiwen003-sudo/pickstack",
     "key_env": "PICKSTACK_API_KEY",
     "key_file": "~/.config/pickstack/key",
     "key_prefix": "wt_",
