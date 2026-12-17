@@ -233,12 +233,18 @@ def fix_motion_pages(apply):
             '<!--og--><meta property="og:type" content="article">'
             '<meta property="og:site_name" content="%s">'
             '<meta property="og:title" content="%s">'
+            # Cloudflare 会把 .html 规范化成无后缀路径（实测 307 → 200），
+            # og:url 要写最终地址，否则分享抓取要多跳一次。
             '<meta property="og:url" content="%s/motion/play/%s">'
             '<meta name="twitter:card" content="summary">'
             '<meta name="twitter:title" content="%s"><!--/og-->'
-            % (BRAND_NAME, title, ORIGIN.rstrip('/'), fn, title)
+            % (BRAND_NAME, title, ORIGIN.rstrip('/'), fn[:-5], title)
         )
         new = re.sub(r'<!--og-->.*?<!--/og-->', lambda _: block, t, flags=re.S)
+        # 演示页还带着原站的 Cloudflare RUM 探针（token 6b255db2…）—— 留着会把
+        # 访客数据上报给原站的 Cloudflare 账号。整段删掉。
+        new = re.sub(r'<script[^>]*cloudflareinsights[^>]*></script>',
+                     '', new, flags=re.S)
         if new == t:
             continue
         n_sub += len(re.findall(r'stringers\.io', t))
