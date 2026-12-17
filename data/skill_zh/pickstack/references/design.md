@@ -43,12 +43,12 @@
    - 把你最强的 3 套有反差感的推荐放在前面（`#1` 最自然的高工艺契合、`#2` 强反差的另一模式备选、`#3` 大胆/出人意料的方向），其后是 7 套视觉上彼此拉开的高工艺候选（`#4–#10`）。
 
 4. 发一条简洁的消息，把 **10 套风格视觉看板**和**完整风格库**放在最前面，接着用纯文本给出你的 Top 3 亮点：
-   - 10 套风格看板：`https://pickstack-web.hh7516428.workers.dev/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>`
+   - 10 套风格看板：`https://pickstack-web.hh7516428.workers.dev/styles/pick/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>`
    - 完整风格库（300+ 套风格）：`https://pickstack-web.hh7516428.workers.dev/styles/`
    - 消息形态（用中文写，使用上面这一对链接）：
      ```
      我为这个 App 筛了 10 套风格（每套 4 张 iOS 演示屏 —— 点一套即可复制，也可以勾选多套对比预览）：
-     https://pickstack-web.hh7516428.workers.dev/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>
+     https://pickstack-web.hh7516428.workers.dev/styles/pick/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>
      或者浏览全部 300+ 套风格：https://pickstack-web.hh7516428.workers.dev/styles/
 
      Top 3 亮点：

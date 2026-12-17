@@ -34,7 +34,8 @@ curl -fsS https://pickstack-web.hh7516428.workers.dev/motion/index.tsv -o /tmp/p
 1. 按 **`category`**、**`gesture`**（`tap` / `drag` / `hold` / `ambient`）以及目标 **`stacks`**（`swiftui` 或 `expo`）匹配用户需求。
    - 核心 UI 基础件（计数器、按钮、菜单、sheet、导航）优先选 `essential`；主视觉时刻（AI 光球、着色器、3D 卡片、引导流程的视觉中心）优先选 `signature`。
    - 当用户只是在探索选项（没有点名具体 slug）时，给出 **3 个彼此不同的候选**，并附上可点开的实时交互预览链接，让他们立刻就能在浏览器里试手感：
-     - 预览：`https://pickstack-web.hh7516428.workers.dev/motion/?m=<slug>`
+     - 预览：`https://pickstack-web.hh7516428.workers.dev/motion/?m=<slug>`（单条）
+     - 对比看板：`https://pickstack-web.hh7516428.workers.dev/motion/pick/?pick=<s1>,<s2>,<s3>&q=<标题>&s=<结论>&w=<理由1>|<理由2>|<理由3>&tags=<标签>`（每条都带可交互演示页与封面）
      - 完整画廊：`https://pickstack-web.hh7516428.workers.dev/motion/`
 2. 一旦用户选定某条动效 —— 或者如果他们一上来就要求你直接实现某个具体效果 —— 就拉取对应的单文件源码：
    - **SwiftUI:**

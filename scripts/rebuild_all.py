@@ -86,6 +86,13 @@ SITE_STEPS = [
     ('build_llms', 'llms.txt / sitemap.xml（依赖 dist 实际内容）'),
     ('build_indexes', '6 类机器索引（skill 承诺的 tsv / json / tar.gz）'),
     ('build_pages', '逐条详情页（styles/ads/aso/brands/flows 990 个 md）'),
+    # 必须排在 build_indexes 之后：看板要从 skills-cards.tar.gz 里抽卡片数据。
+    ('build_pick', '?pick= 对比看板（skill 让 agent 交付给用户的深链，4 个库）'),
+    # build_site 第 530 行会 shutil.rmtree(DIST) —— 镜像下来的二进制素材
+    # （flows/img 1757 张 jpg + media/mv 115 个 mp4 + motion 166 个演示/封面，
+    # 共 270 MB）不在任何 build_* 的产出里，不重下就全没了。
+    # --fix-motion 顺手把演示页里的原站 og 块换成自家品牌。
+    ('mirror_assets', '重下 build_site 清掉的二进制素材（270 MB，已存在则跳过）'),
 ]
 
 # 每一步必须存在的底料。缺了就早失败，别跑到一半才炸。
@@ -108,6 +115,7 @@ EXTRA_ARGS = {
     # gen_styles 不传 --limit：它会跳过已落盘的 slug，跑到额度耗尽为止。
     # 额度用尽时返回 2，但那不算「重建失败」—— 库已经是对的，只是 styles 少几套。
     'gen_styles': ('--jobs', '3'),
+    'mirror_assets': ('--fix-motion',),
 }
 
 # 允许非零退出码的步骤（返回码含义见 EXTRA_ARGS 注释）。

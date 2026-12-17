@@ -48,7 +48,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
-from brand import INSTALL, ORIGIN  # noqa: E402
+from brand import INSTALL, ORIGIN, NAME as BRAND_NAME  # noqa: E402
 
 DB = os.path.join(ROOT, 'data', INSTALL['db_name'] + '.db')
 DIST = os.path.join(ROOT, 'dist')
@@ -98,6 +98,25 @@ def collect(con):
                 continue
             seen.add(rel)
             items.append(('%s/media/mv/%s.mp4' % (UPSTREAM, ad_id), rel, 'mp4'))
+
+    # motions 的可交互演示页与封面（play_url / poster 列，站内相对路径）。
+    # 实测原站 200、自家 404 —— 之前从没镜像过，motion 库的「看演示」一直是死链。
+    try:
+        rows = con.execute(
+            'SELECT play_url, poster FROM motions').fetchall()
+    except sqlite3.OperationalError:
+        rows = []
+    for play_url, poster in rows:
+        for url in (play_url, poster):
+            url = (url or '').strip()
+            if not url.startswith('/motion/'):
+                continue
+            rel = url.lstrip('/')
+            if rel in seen:
+                continue
+            seen.add(rel)
+            items.append((UPSTREAM + url, rel,
+                          'webp' if rel.endswith('.webp') else 'html'))
 
     return items
 
@@ -184,6 +203,52 @@ def rewrite(con, apply):
     return n_img, n_mv, n_other
 
 
+def fix_motion_pages(apply):
+    """把镜像下来的 motion 演示页里的原站 og 块换成自家品牌。
+
+    演示页头部有一整段 `<!--og-->…<!--/og-->`，里面全是原站品牌：
+    og:site_name「什么值得做」、twitter:site `@stringers_cn`、一段营销 description，
+    以及 og:url / og:image 指向原站。实测 66 个页面共 198 处 stringers.io。
+
+    og:image 指向的 `og/site-f61dc00b63.png` **原站自己也是 404**，所以整块重写而不是
+    换域名 —— 留一个指向死链的 og:image 不如不写。
+    """
+    d = os.path.join(DIST, 'motion', 'play')
+    if not os.path.isdir(d):
+        return 0, 0
+    n_file = n_sub = 0
+    for fn in sorted(os.listdir(d)):
+        if not fn.endswith('.html'):
+            continue
+        p = os.path.join(d, fn)
+        with open(p, encoding='utf-8') as f:
+            t = f.read()
+        if 'stringers.io' not in t and '@stringers_cn' not in t:
+            continue
+        title = ''
+        m = re.search(r'<meta property="og:title" content="([^"]*)"', t)
+        if m:
+            title = m.group(1)
+        block = (
+            '<!--og--><meta property="og:type" content="article">'
+            '<meta property="og:site_name" content="%s">'
+            '<meta property="og:title" content="%s">'
+            '<meta property="og:url" content="%s/motion/play/%s">'
+            '<meta name="twitter:card" content="summary">'
+            '<meta name="twitter:title" content="%s"><!--/og-->'
+            % (BRAND_NAME, title, ORIGIN.rstrip('/'), fn, title)
+        )
+        new = re.sub(r'<!--og-->.*?<!--/og-->', lambda _: block, t, flags=re.S)
+        if new == t:
+            continue
+        n_sub += len(re.findall(r'stringers\.io', t))
+        if apply:
+            with open(p, 'w', encoding='utf-8') as f:
+                f.write(new)
+        n_file += 1
+    return n_file, n_sub
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true', help='只统计，不下载')
@@ -191,6 +256,8 @@ def main():
     ap.add_argument('--jobs', type=int, default=8)
     ap.add_argument('--rewrite', action='store_true',
                     help='镜像后把库里的 URL 换成自家域名')
+    ap.add_argument('--fix-motion', action='store_true',
+                    help='把 motion 演示页里的原站 og 块换成自家品牌')
     a = ap.parse_args()
 
     if not os.path.exists(DB):
@@ -222,6 +289,11 @@ def main():
         print('  用 ffmpeg 压到上限内（时长不变），或把该文件排除出 dist/。')
 
     if a.check:
+        # --check 只统计不下载，但 --fix-motion 是纯本地改写，可以一起跑
+        if a.fix_motion:
+            n_file, n_sub = fix_motion_pages(True)
+            print('\nmotion 演示页品牌化：%d 个文件，替换 %d 处原站引用'
+                  % (n_file, n_sub))
         return 0
     if a.limit:
         todo = todo[:a.limit]
@@ -257,6 +329,9 @@ def main():
         print('\nURL 改写：flow_screens %d 条、详情页正文 %d 条 → %s'
               % (n_img, n_other, ORIGIN))
     con.close()
+    if a.fix_motion:
+        n_file, n_sub = fix_motion_pages(True)
+        print('\nmotion 演示页品牌化：%d 个文件，替换 %d 处原站引用' % (n_file, n_sub))
     return 0
 
 
