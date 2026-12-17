@@ -40,7 +40,9 @@ import argparse
 import concurrent.futures as cf
 import os
 import re
+import shutil
 import sqlite3
+import subprocess
 import sys
 import time
 import urllib.error
@@ -119,6 +121,45 @@ def collect(con):
                           'webp' if rel.endswith('.webp') else 'html'))
 
     return items
+
+
+def shrink_mp4(dst):
+    """把超上限的 mp4 压到 Cloudflare 能收的体积。返回 (原字节, 新字节) 或 None。
+
+    为什么要在脚本里做，而不是手工压一次：cf deploy 遇到 >25 MiB 的单个文件会
+    报 "Asset too large" **整批失败**（实测 33.7 MB 的 mp4 让部署 exit 1）。
+    手工压好的文件放在 dist/ 里，下次 `rebuild_all --site` 重跑 mirror_assets
+    时 `fetch()` 看到文件已存在就 skip —— 看起来没问题，但只要 dist/ 被
+    build_site 清空过一次（它每次都 rmtree），重下的就是原版 35 MB，部署又炸。
+    实测本轮就是这样：线上跑的是压缩版（19.8 MB），重下后本地变回 35 MB。
+
+    参数按实测取：原片 360×640 / 25fps / 252 kbps，crf 34 + aac 32k 压到
+    20.7 MB（时长不变 1121.5s）；crf 30 是 27.6 MB 仍超限。目标留 2 MiB 余量，
+    压完还超就再降一档 crf。
+    """
+    if not shutil.which('ffmpeg'):
+        print('  ✗ 没有 ffmpeg，无法压缩 %s' % dst, file=sys.stderr)
+        return None
+    before = os.path.getsize(dst)
+    out = dst + '.min.mp4'
+    for crf in (34, 38, 42):
+        try:
+            subprocess.run(
+                ['ffmpeg', '-v', 'error', '-y', '-i', dst,
+                 '-c:v', 'libx264', '-crf', str(crf), '-preset', 'slow',
+                 '-c:a', 'aac', '-b:a', '32k', '-movflags', '+faststart', out],
+                check=True, timeout=900)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+            print('  ✗ ffmpeg crf=%d 失败：%s' % (crf, e), file=sys.stderr)
+            continue
+        if os.path.getsize(out) <= CF_MAX_ASSET - 2 * 1048576:
+            os.replace(out, dst)
+            return before, os.path.getsize(dst)
+        print('  · crf=%d 压到 %.1f MB，仍超限，降一档'
+              % (crf, os.path.getsize(out) / 1048576))
+    if os.path.exists(out):
+        os.remove(out)
+    return None
 
 
 def fetch(item, retries=2):
@@ -255,6 +296,40 @@ def fix_motion_pages(apply):
     return n_file, n_sub
 
 
+def shrink_over(items, apply):
+    """扫出 dist/ 里超 Cloudflare 单文件上限的素材并压掉。
+
+    返回仍超限的 rel 列表（压失败或没 ffmpeg）。
+    为什么抽成函数：扫描要在**下载前**（抓历史遗留）和**下载后**（抓本轮新下回来的
+    大文件）各跑一次 —— 只跑前者的话，重下回来的原版 35 MB mp4 会漏过去。
+    """
+    over = []
+    for _, rel, _ in items:
+        p = os.path.join(DIST, rel)
+        if os.path.exists(p) and os.path.getsize(p) > CF_MAX_ASSET:
+            over.append((rel, os.path.getsize(p)))
+    if not over:
+        return []
+    print('\n⚠️  %d 个文件超 Cloudflare 单文件上限（%.0f MiB），部署会失败：'
+          % (len(over), CF_MAX_ASSET / 1048576))
+    for rel, sz in over:
+        print('  ✗ %-44s %.1f MB' % (rel, sz / 1048576))
+    if not apply:
+        print('  （--check，未压）跑完整脚本会自动压到上限内。')
+        return [rel for rel, _ in over]
+    bad = []
+    for rel, _sz in over:
+        p = os.path.join(DIST, rel)
+        print('  · 压缩 %s …' % rel, flush=True)
+        r = shrink_mp4(p)
+        if r:
+            print('    %.1f MB → %.1f MB' % (r[0] / 1048576, r[1] / 1048576))
+        else:
+            print('    ✗ 压缩失败，该文件仍超限，部署会失败', file=sys.stderr)
+            bad.append(rel)
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true', help='只统计，不下载')
@@ -279,20 +354,7 @@ def main():
     print('清单：%d 个（%s）' % (len(items), '、'.join('%s %d' % kv for kv in sorted(by.items()))))
     print('已存在：%d，待下载：%d' % (len(items) - len(todo), len(todo)))
 
-    # Cloudflare 静态站单文件上限 25 MiB —— 超了 cf deploy 直接报
-    # "Asset too large" 整批失败（实测 33.7 MB 的 mp4 让部署 exit 1）。
-    # 这里先扫一遍，别等上传时才发现。
-    over = []
-    for _, rel, _ in items:
-        p = os.path.join(DIST, rel)
-        if os.path.exists(p) and os.path.getsize(p) > CF_MAX_ASSET:
-            over.append((rel, os.path.getsize(p)))
-    if over:
-        print('\n⚠️  %d 个文件超 Cloudflare 单文件上限（%.0f MiB），部署会失败：'
-              % (len(over), CF_MAX_ASSET / 1048576))
-        for rel, sz in over:
-            print('  ✗ %-44s %.1f MB' % (rel, sz / 1048576))
-        print('  用 ffmpeg 压到上限内（时长不变），或把该文件排除出 dist/。')
+    shrink_over(items, apply=not a.check)
 
     if a.check:
         # --check 只统计不下载，但 --fix-motion 是纯本地改写，可以一起跑
@@ -329,6 +391,9 @@ def main():
             print('失败样例（前 10）：')
             for rel, st in fails[:10]:
                 print('  ✗ %-46s %s' % (rel, st))
+        # 再扫一遍：这一轮新下回来的大文件（比如 build_site 清空 dist 之后
+        # 重新镜像的原版 35 MB mp4）也必须压，否则部署照样炸。
+        shrink_over(items, apply=True)
 
     if a.rewrite:
         n_img, n_mv, n_other = rewrite(con, a.rewrite)
