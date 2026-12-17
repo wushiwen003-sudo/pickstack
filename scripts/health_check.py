@@ -221,8 +221,28 @@ def null_ratio(con, table, col):
     return bad / n
 
 
+# 「诚实的 0」白名单：这些列全零是**已知且有意**的，不算 9-21 那种全零污染。
+#
+# 为什么必须显式列白名单，不能靠「整表带 self_collected 标记」推断：
+# 实测那样做会把 aso_apps.rat / ratn 也吞掉 —— 表级标记只说明「这表是自采的」，
+# 不等于「这表每一列都采不到」。rat（评分）与 ratn（评分数）iTunes 直接给，
+# 实测 0 个零值；真被清零时必须能报出来。列级白名单才能既消掉假异常、
+# 又不削弱污染检测。
+#
+# 每一项都要写清「为什么采不到」—— 判据可核验，不是为了让它闭嘴。
+DECLARED_ZERO = {
+    ('aso_apps', 'rev'): '月收入：Apple 不公开，imp_self_aso.py 按约定填 0 并标 '
+                         'raw.downloads_basis=self_collected',
+    ('aso_apps', 'dl'): '下载量：同上',
+}
+
+
 def zero_ratio(con, table, col):
-    """零值率：NULL 或 0 都算（全零污染检测用）。"""
+    """零值率：NULL 或 0 都算（全零污染检测用）。
+
+    白名单里的列（见 DECLARED_ZERO）全零时返回 None，由调用方单独产出一条 OK，
+    让人看得见「这列是 0，但它是故意填的」，而不是靠沉默蒙混过去。
+    """
     if _coltype(con, table, col) is None:
         return None
     n = count(con, table)
@@ -230,6 +250,8 @@ def zero_ratio(con, table, col):
         return None
     z = con.execute(
         'SELECT COUNT(*) FROM %s WHERE %s IS NULL OR %s = 0' % (table, col, col)).fetchone()[0]
+    if z == n and (table, col) in DECLARED_ZERO:
+        return None
     return z / n
 
 
@@ -382,6 +404,15 @@ def inspect(con, cfg, prev):
         for c in cols:
             z = zero_ratio(con, t, c)
             if z is None:
+                # 白名单里的「诚实的 0」（见 DECLARED_ZERO）在这里被跳过。
+                # 单独记一条 OK，让人看得见「这列是 0，但它是故意填的」，
+                # 而不是靠沉默蒙混过去。
+                why = DECLARED_ZERO.get((t, c))
+                if why:
+                    anomalies.append({
+                        'kind': 'declared_zero', 'table': t, 'column': c,
+                        'status': OK,
+                        'detail': '%s.%s 全为 0 —— 已声明不可采：%s' % (t, c, why)})
                 continue
             if z >= ZERO_ANOMALY:
                 anomalies.append({'kind': 'all_zero', 'table': t, 'column': c,
@@ -553,12 +584,20 @@ def render(rows, cross, anomalies, counts, meta, prev, today):
     out.append('库内全部表实际行数：')
     out.append('  ' + '  '.join('%s=%s' % (t, fmt(n)) for t, n in sorted(counts.items())))
     out.append('')
-    out.append('异常 / 风险（%d 项）：' % len(anomalies))
+    out.append('异常 / 风险（%d 项）：' % sum(1 for a in anomalies if a['status'] != OK))
     for a in anomalies:
+        if a['status'] == OK:
+            continue   # OK 项（已声明的不可采）单独列在下面，不混进风险清单
         col = a.get('column')
         out.append('  [%s] %-15s %s%s — %s'
                    % (a['status'], a['kind'], a.get('table', ''),
                       ('.' + col) if col else '', a['detail']))
+    declared = [a for a in anomalies if a['status'] == OK]
+    if declared:
+        out.append('')
+        out.append('已声明的不可采（%d 项，不计入污染）：' % len(declared))
+        for a in declared:
+            out.append('  [OK]  %-15s %s.%s' % (a['kind'], a['table'], a['column']))
     st = worst(rows, anomalies)
     out.append('')
     out.append('总评：%s（退出码 %d）' % (st, EXIT[st]))

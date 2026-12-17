@@ -59,6 +59,30 @@ class LibsLayer:
         r = self.con.execute(sql, args).fetchone()
         return r[0] if r else None
 
+    def _exact_then_like(self, table, exact_col, like_col, val, extra_exact=None):
+        """按主键精确取一行，取不到再按名称模糊取 —— 精确优先。
+
+        为什么需要：原来 9 个 get_* 都写成
+        `WHERE slug=? OR name LIKE ? LIMIT 1`，**没有 ORDER BY**。
+        SQLite 不保证 OR 各分支的返回顺序，实测传 `vinyls` 会返回
+        `VinylSnap: Scan & Value Record`（`%vinyls%` 命中它的前缀 `VinylS`）——
+        agent 以为拿到的是 A 款，实际是 B 款，且没有任何提示。
+
+        现在：精确命中直接返回；只有精确取不到才退到模糊，模糊最多取 2 条，
+        多于 1 条时把候选 slug 塞进 `ambiguous`，让调用方能提示「你是指哪个」。
+        """
+        if extra_exact:
+            sql = 'SELECT * FROM "%s" WHERE "%s"=? OR "%s"=? LIMIT 1' % (
+                table, exact_col, extra_exact)
+            rows = self.q(sql, (val, val))
+        else:
+            rows = self.q('SELECT * FROM "%s" WHERE "%s"=? LIMIT 1' % (table, exact_col),
+                          (val,))
+        if rows:
+            return rows
+        return self.q('SELECT * FROM "%s" WHERE "%s" LIKE ? ORDER BY "%s" LIMIT 2'
+                      % (table, like_col, exact_col), ('%' + val + '%',))
+
     def has(self, table):
         return self.q1("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)) is not None
 
@@ -96,11 +120,12 @@ class LibsLayer:
         return d
 
     def get_style(self, slug):
-        rows = self.q('SELECT * FROM styles WHERE slug=? OR name LIKE ? LIMIT 1',
-                      (slug, '%' + slug + '%'))
+        rows = self._exact_then_like('styles', 'slug', 'name', slug)
         if not rows:
             return None
         d = self._style(rows[0])
+        if len(rows) > 1:
+            d['ambiguous'] = [r['slug'] for r in rows]
         d['body'] = rows[0]['body']
         return d
 
@@ -131,11 +156,12 @@ class LibsLayer:
         return d
 
     def get_motion(self, slug, stack='both'):
-        rows = self.q('SELECT * FROM motions WHERE slug=? OR mid=? OR title LIKE ? LIMIT 1',
-                      (slug, slug, '%' + slug + '%'))
+        rows = self._exact_then_like('motions', 'slug', 'title', slug, extra_exact='mid')
         if not rows:
             return None
         d = self._motion(rows[0], with_code=True)
+        if len(rows) > 1:
+            d['ambiguous'] = [r['slug'] for r in rows]
         if stack == 'swiftui':
             d['expo_code'] = ''
         elif stack == 'expo':
@@ -182,12 +208,22 @@ class LibsLayer:
         return d
 
     def get_flow(self, slug):
-        """按 slug / key / App 名取一款的完整逐屏拆解。"""
-        rows = self.q('SELECT * FROM flows WHERE slug=? OR key=? OR name LIKE ? LIMIT 1',
-                      (slug, slug, '%' + slug + '%'))
+        """按 slug / key / App 名取一款的完整逐屏拆解。
+
+        精确匹配必须优先于模糊匹配：原来一条 SQL 用 `slug=? OR key=? OR name LIKE ?`
+        加 `LIMIT 1`，没有排序 —— 实测传 `vinyls` 会被 `VinylSnap: Scan & Value Record`
+        顶掉（`%vinyls%` 命中它的前缀 `VinylS`），返回的是另一款 App。
+        改成先精确、再模糊，模糊命中多于一条时报出来而不是悄悄取第一条。
+        """
+        rows = self.q('SELECT * FROM flows WHERE slug=? OR key=? LIMIT 1', (slug, slug))
+        if not rows:
+            rows = self.q('SELECT * FROM flows WHERE name LIKE ? ORDER BY slug LIMIT 2',
+                          ('%' + slug + '%',))
         if not rows:
             return None
         d = self._flow(rows[0])
+        if len(rows) > 1:
+            d['ambiguous'] = [r['slug'] for r in rows]
         d['screens'] = [self._screen(s) for s in self.q(
             'SELECT * FROM flow_screens WHERE slug=? ORDER BY idx', (d['slug'],))]
         return d
@@ -278,11 +314,12 @@ class LibsLayer:
         return out
 
     def get_ad_play(self, slug):
-        rows = self.q('SELECT * FROM ad_plays WHERE slug=? OR title LIKE ? LIMIT 1',
-                      (slug, '%' + slug + '%'))
+        rows = self._exact_then_like('ad_plays', 'slug', 'title', slug)
         if not rows:
             return None
         d = dict(rows[0])
+        if len(rows) > 1:
+            d['ambiguous'] = [r['slug'] for r in rows]
         d['execution'] = _j(d.get('execution'), [])
         d['ad_ids'] = _j(d.get('ad_ids'), [])
         # 附上该打法下的样本广告
@@ -321,8 +358,11 @@ class LibsLayer:
             where.append('tone=?')
             args.append(tone)
         wsql = (' WHERE ' + ' AND '.join(where)) if where else ''
+        # 默认排序从 rev 改成 ratn：aso_apps 换成自采后 rev 一律 0（Apple 不公开
+        # 收入），按 rev 排等于随机。ratn（评分数）是公开真实数据，且原站那 1000
+        # 款的 ratn 区间（375 万 → 516）本来就是按「有量」筛出来的，语义对得上。
         order = {'rev': 'rev DESC', 'rating': 'rat DESC', 'ratings': 'ratn DESC',
-                 'newest': 'age ASC'}.get(sort, 'rev DESC')
+                 'newest': 'age ASC'}.get(sort, 'ratn DESC')
         total = self.q1('SELECT COUNT(*) FROM aso_apps' + wsql, args) or 0
         rows = self.q('SELECT * FROM aso_apps%s ORDER BY %s LIMIT ? OFFSET ?' % (wsql, order),
                       args + [limit, offset])
@@ -336,9 +376,13 @@ class LibsLayer:
         return d
 
     def get_aso(self, app_id):
-        rows = self.q('SELECT * FROM aso_apps WHERE id=? OR title LIKE ? LIMIT 1',
-                      (str(app_id), '%' + str(app_id) + '%'))
-        return self._aso(rows[0]) if rows else None
+        rows = self._exact_then_like('aso_apps', 'id', 'title', str(app_id))
+        if not rows:
+            return None
+        d = self._aso(rows[0])
+        if len(rows) > 1:
+            d['ambiguous'] = [r['id'] for r in rows]
+        return d
 
     def aso_patterns(self, q=None, limit=30):
         where, args = [], []
@@ -351,13 +395,16 @@ class LibsLayer:
         return [dict(r) for r in rows]
 
     def get_aso_pattern(self, slug):
-        rows = self.q('SELECT * FROM aso_patterns WHERE slug=? OR title LIKE ? LIMIT 1',
-                      (slug, '%' + slug + '%'))
+        rows = self._exact_then_like('aso_patterns', 'slug', 'title', slug)
         if not rows:
             return None
         d = dict(rows[0])
+        if len(rows) > 1:
+            d['ambiguous'] = [r['slug'] for r in rows]
         # 附上用这个打法的样本 App
-        hits = self.q('SELECT * FROM aso_apps WHERE plays LIKE ? ORDER BY rev DESC LIMIT 8',
+        # 同样：aso_apps 自采后 rev 一律 0，样本按 ratn 排（plays 字段自采后是空
+        # 数组，这个查询在自采库上本来就命中 0 条；保留是给未来补评测标注留的口子）。
+        hits = self.q('SELECT * FROM aso_apps WHERE plays LIKE ? ORDER BY ratn DESC LIMIT 8',
                       ('"%s"' % d['slug'],))
         d['samples'] = [self._aso(r) for r in hits]
         return d
@@ -383,9 +430,13 @@ class LibsLayer:
         return {'total': total, 'items': [dict(r) for r in rows]}
 
     def get_brand(self, slug):
-        rows = self.q('SELECT * FROM brands WHERE slug=? OR name LIKE ? LIMIT 1',
-                      (slug, '%' + slug + '%'))
-        return dict(rows[0]) if rows else None
+        rows = self._exact_then_like('brands', 'slug', 'name', slug)
+        if not rows:
+            return None
+        d = dict(rows[0])
+        if len(rows) > 1:
+            d['ambiguous'] = [r['slug'] for r in rows]
+        return d
 
     def brand_categories(self):
         return [dict(r) for r in self.q(
@@ -409,11 +460,12 @@ class LibsLayer:
         return {'total': total, 'items': [dict(r) for r in rows]}
 
     def get_design_skill(self, slug):
-        rows = self.q('SELECT * FROM design_skills WHERE slug=? OR name LIKE ? LIMIT 1',
-                      (slug, '%' + slug + '%'))
+        rows = self._exact_then_like('design_skills', 'slug', 'name', slug)
         if not rows:
             return None
         d = dict(rows[0])
+        if len(rows) > 1:
+            d['ambiguous'] = [r['slug'] for r in rows]
         d['raw'] = _j(d.get('raw'), {})
         return d
 
@@ -436,11 +488,12 @@ class LibsLayer:
         return {'total': total, 'items': out}
 
     def get_wave(self, name):
-        rows = self.q('SELECT * FROM waves WHERE name=? OR name LIKE ? LIMIT 1',
-                      (name, '%' + name + '%'))
+        rows = self._exact_then_like('waves', 'name', 'name', name)
         if not rows:
             return None
         d = dict(rows[0])
+        if len(rows) > 1:
+            d['ambiguous'] = [r['name'] for r in rows]
         d['apps'] = _j(d.get('apps'), [])
         # 附上赛道内 App 的引导拆解（如果有）
         keys = [a.get('key') for a in d['apps'] if a.get('key')]

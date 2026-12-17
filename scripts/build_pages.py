@@ -124,10 +124,17 @@ def flow_card(cur, slug):
         '',
     ]
     if f['backlash_pct'] is not None:
-        L += ['- `backlash_pct`: **%s%%**（1–2★ 评论中抱怨付费墙 / 强制试用 / '
+        # reviews_total 是「采到的评论样本数」，reviews_neg 才是差评数。
+        # 早期这里把 reviews_total 写成「差评总数」，与下面的 neg/pay 对不上
+        # （实测 ladderstrength：total=500 / neg=20 / pay=7，写成「差评总数 500」是错的）。
+        # 换成自采后 reviews_total 的口径也变了（原站抽样数 → RSS 最近 500 条），
+        # 所以这里必须把样本范围说清楚，否则读的人会当成全量负面率。
+        L += ['- `backlash_pct`: **%s%%**（1–2★ 差评中抱怨付费墙 / 强制试用 / '
               '意外扣费的比例）' % f['backlash_pct'],
-              '- 差评总数 %s，其中付费相关 %s' % (f['reviews_total'] or 0,
-                                        f['reviews_pay_neg'] or 0)]
+              '- 差评 %s 条，其中付费相关 %s 条（样本：最近 %s 条评论，'
+              'iTunes RSS 上限 500 条，非全量）'
+              % (f['reviews_neg'] or 0, f['reviews_pay_neg'] or 0,
+                 f['reviews_total'] or 0)]
         if f['backlash_quote']:
             L += ['- 代表性 1★ 原话：', '', '  > %s' % f['backlash_quote'].strip()]
     else:

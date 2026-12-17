@@ -64,3 +64,6 @@ src/pages/acct.original.js
 .DS_Store
 .idea/
 .vscode/
+
+# 改库脚本自动生成的备份（每个 47 MB，绝不入库）
+data/*.db.bak.*

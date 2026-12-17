@@ -9,6 +9,38 @@ const CHARTS = [
   { feed: 'topgrossingapplications', label: 'top_grossing' },
 ];
 
+// 按品类定向扩采。
+// 原先只有 3 个总榜 + 15 个搜索词，采到 581 款且含 110 款 Games —— 而业务侧
+// （aso_apps）要的是 1000 款**非游戏**头部 App，品类结构是健康健美/效率/工具/
+// 教育/摄影为主。所以按 genreId 逐品类拉榜，而不是靠总榜碰运气。
+//
+// genreId 是 App Store 的固定值，已逐个实测（23 个全部返回 200 且品类名对得上；
+// 6009 实际返回 News 而不是 Navigation，映射已按实测结果修正）。
+const GENRES = [
+  { id: 6013, name: 'Health & Fitness', want: 101 },
+  { id: 6007, name: 'Productivity', want: 101 },
+  { id: 6002, name: 'Utilities', want: 97 },
+  { id: 6017, name: 'Education', want: 94 },
+  { id: 6008, name: 'Photo & Video', want: 91 },
+  { id: 6012, name: 'Lifestyle', want: 85 },
+  { id: 6016, name: 'Entertainment', want: 51 },
+  { id: 6006, name: 'Reference', want: 49 },
+  { id: 6027, name: 'Graphics & Design', want: 48 },
+  { id: 6011, name: 'Music', want: 48 },
+  { id: 6005, name: 'Social Networking', want: 42 },
+  { id: 6000, name: 'Business', want: 40 },
+  { id: 6004, name: 'Sports', want: 29 },
+  { id: 6015, name: 'Finance', want: 29 },
+  { id: 6009, name: 'News', want: 23 },
+  { id: 6023, name: 'Food & Drink', want: 17 },
+  { id: 6018, name: 'Book', want: 15 },
+  { id: 6024, name: 'Shopping', want: 12 },
+  { id: 6003, name: 'Travel', want: 11 },
+  { id: 6001, name: 'Weather', want: 9 },
+  { id: 6020, name: 'Medical', want: 4 },
+  { id: 6026, name: 'Developer Tools', want: 3 },
+];
+
 // 用于补量的小批量搜索词（公开 Search API）
 const SEED_TERMS = [
   'todo', 'fitness', 'photo editor', 'language learning', 'budget',
@@ -103,6 +135,55 @@ async function fetchCharts(store) {
   }
 }
 
+async function fetchGenreCharts(store) {
+  // 按品类拉三种榜单。返回 Map(genreId → Set(appId))。
+  const today = new Date().toISOString().slice(0, 10);
+  const byGenre = new Map();
+  for (const g of GENRES) {
+    const ids = new Set();
+    for (const chart of CHARTS) {
+      const url = `https://itunes.apple.com/${COUNTRY}/rss/${chart.feed}/limit=${CHART_LIMIT}/genre=${g.id}/json`;
+      let feed;
+      try {
+        feed = await politeJson(url, { source: SOURCE, minIntervalMs: 1200 });
+      } catch (e) {
+        log('warn', SOURCE, `品类榜 ${g.name}/${chart.label} 失败`, { err: e.message });
+        continue;
+      }
+      const entries = feed?.feed?.entry || [];
+      for (let i = 0; i < entries.length; i++) {
+        const e = entries[i];
+        const appId = e?.id?.attributes?.['im:id'];
+        if (!appId) continue;
+        ids.add(String(appId));
+        store.append({
+          key: `${chart.label}|${g.id}|${COUNTRY}|${today}|${i + 1}|${appId}`,
+          chart: chart.label,
+          genreId: String(g.id),
+          genreName: g.name,
+          country: COUNTRY,
+          rank: i + 1,
+          date: today,
+          appId: String(appId),
+          bundleId: e?.id?.attributes?.['im:bundleId'] || null,
+          name: e['im:name']?.label || null,
+          developer: e['im:artist']?.label || null,
+          developerUrl: e['im:artist']?.attributes?.href || null,
+          category: e?.category?.attributes?.label || null,
+          categoryId: e?.category?.attributes?.['im:id'] || null,
+          releaseDate: e['im:releaseDate']?.label || null,
+          price: e['im:price']?.attributes?.amount ?? null,
+          currency: e['im:price']?.attributes?.currency || null,
+        });
+      }
+      await sleep(1200);
+    }
+    byGenre.set(g.id, ids);
+    log('info', SOURCE, `品类 ${g.name}：${ids.size} 个 App（目标 ${g.want}）`);
+  }
+  return byGenre;
+}
+
 async function fetchSeedAppIds(store) {
   const ids = new Set();
   for (const term of SEED_TERMS) {
@@ -157,8 +238,22 @@ export async function run({ limit } = {}) {
   const sample = [];
 
   await fetchCharts(charts);
+  // 品类榜：这是扩量的主力。22 个品类 × 3 种榜 = 66 个 feed。
+  const byGenre = await fetchGenreCharts(charts);
+  const genreIds = new Set();
+  for (const s of byGenre.values()) for (const id of s) genreIds.add(id);
+  log('info', SOURCE, `品类榜合计 ${genreIds.size} 个去重 App`);
+
   const ids = await fetchSeedAppIds(charts);
-  const capped = limit ? [...ids].slice(0, limit) : ids;
+  for (const id of genreIds) ids.add(id);
+
+  // 排除游戏：业务侧要的是非游戏头部 App（aso_apps 1000 款里 Games 为 0），
+  // 而总榜里游戏占很大比例 —— 之前自采的 581 款里有 110 款 Games 就是这么混进来的。
+  // 注意：这里**不能**在 id 阶段过滤（那时还没有品类信息），要在 enrich 拿到
+  // 元数据后按真实的 primaryGenreId 过滤。GAME_GENRES 在 enrich 里用。
+  const capped = limit ? [...ids].slice(0, limit) : [...ids];
+  log('info', SOURCE, `待补全 ${capped.length} 个 App 元数据`);
+
   await enrich(meta, capped);
 
   const fs = await import('node:fs');

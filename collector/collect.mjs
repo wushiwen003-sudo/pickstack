@@ -16,6 +16,7 @@ const SOURCES = {
   play: () => import('./sources/play.mjs'),
   meta: () => import('./sources/meta.mjs'),
   github: () => import('./sources/github.mjs'),
+  flowapps: () => import('./sources/flowapps.mjs'),
 };
 
 function parseArgs(argv) {

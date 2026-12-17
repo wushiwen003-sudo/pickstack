@@ -107,7 +107,12 @@ def remote_fingerprint(t, cols, types):
     expr = ', '.join(fp_expr(types.get(c, '')) % c for c in cols)
     sql = 'SELECT COUNT(*) AS n, %s FROM "%s"' % (expr, t)
     r = d1cli.rows(sql)[0]
-    return [r['n']] + [r[k] for k in r if k != 'n']
+    # 必须和 fingerprint() 一样把 NULL 归一成 0，否则「整列全是 NULL」会被
+    # 误判成不一致：SUM(LENGTH(...)) 在全 NULL 列上返回 NULL，本机侧 `v or 0`
+    # 归成 0，D1 侧返回 JSON null → 0 != None → 假差异。
+    # 实测 aso_apps 换自采后 sub/sl/vid/tone/one/flow 6 列全 NULL，同步完
+    # 复核一直报「仍有不一致」，逐列对比两侧都是 None —— 就是这个 bug。
+    return [r['n']] + [v or 0 for k, v in r.items() if k != 'n']
 
 
 def build_batches(con, t, cols, pk=None):
