@@ -636,6 +636,25 @@ skills/{NAME}/
 MIT。原始 Skill 结构来自开源项目，版权归各自作者。
 """)
 
+    # --- 把 scripts/ 回填进中文覆盖层，让两份 SKILL.md 目录等价
+    # `npx skills add` 会全仓扫 SKILL.md 挑一份装。实测它选中的是
+    # data/skill_zh/pickstack（lock 文件里 skillPath 就是它），而这份原本只有
+    # md、没有 scripts —— 装完 preflight.md 说的「随包附带的扫描器」就不存在，
+    # agent 按文档找 scripts/pickstack-preflight 会直接失败。
+    # 覆盖层是手工维护的，不能靠 build 时单向往里拷（会把上游原文带进去）；
+    # 这里反向把已过品牌替换的产物同步过去，两份保持一致。
+    zh_skill = os.path.join(ROOT, 'data', 'skill_zh', NAME)
+    zh_sc = os.path.join(zh_skill, 'scripts')
+    out_sc = os.path.join(OUT, 'skills', NAME, 'scripts')
+    if os.path.isdir(out_sc) and os.path.isdir(zh_skill):
+        if os.path.isdir(zh_sc):
+            shutil.rmtree(zh_sc)
+        shutil.copytree(out_sc, zh_sc)
+        for fn in os.listdir(zh_sc):
+            p = os.path.join(zh_sc, fn)
+            if os.path.isfile(p):
+                os.chmod(p, os.stat(p).st_mode | 0o111)
+
     n = sum(len(fs) for _, _, fs in os.walk(OUT))
     print('Skill 包已生成 → %s（%d 个文件）' % (OUT, n))
     return OUT

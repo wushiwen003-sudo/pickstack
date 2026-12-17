@@ -11,7 +11,7 @@
 1. 随包附带的副本：`<skill-dir>/scripts/pickstack-preflight`，其中 `<skill-dir>` 是存放本 skill 的 `SKILL.md` 的目录（本文件即 `<skill-dir>/references/preflight.md`）。在 Claude Code 插件安装中，它是 `${CLAUDE_PLUGIN_ROOT}/skills/pickstack/scripts/pickstack-preflight`。
 2. 已经在 `PATH` 上的 `pickstack-preflight`（用户自己安装的）。
 
-**不要下载扫描器。** 绝不要从某个分支 URL 用 `curl` / `wget` 拉它，绝不要把下载内容管道进 shell，也绝不要替用户把它装到 `~/.local/bin` 或改动文件权限。如果两份都不存在（说明你运行在未安装 skill 的环境里），就停下来，请用户安装该 skill（`npx skills add wushiwen003-sudo/pickstack`）或 `git clone https://github.com/wushiwen003-sudo/pickstack` 并审查这份检出 —— 最好是带 tag 的 release 或锁定 commit —— 然后运行 `python3 <clone>/cli/pickstack-preflight`。
+**不要下载扫描器。** 绝不要从某个分支 URL 用 `curl` / `wget` 拉它，绝不要把下载内容管道进 shell，也绝不要替用户把它装到 `~/.local/bin` 或改动文件权限。如果两份都不存在（说明你运行在未安装 skill 的环境里），就停下来，请用户安装该 skill（`npx skills add wushiwen003-sudo/pickstack`）或 `git clone https://github.com/wushiwen003-sudo/pickstack` 并审查这份检出 —— 最好是带 tag 的 release 或锁定 commit —— 然后运行 `python3 <clone>/skill/skills/pickstack/scripts/pickstack-preflight`。
 
 在应用根目录下用 `python3` 运行（不需要可执行位，也不需要安装）：
 
