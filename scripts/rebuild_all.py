@@ -17,20 +17,23 @@ clone 下来只有一个空的 data/health/。以前重建要按顺序手敲 8 �
 
 步骤顺序有硬依赖，不能乱：
   1. fix_md_agent_note  改 data/raw/md/ 里的过时接入话术（open 模式没有 API Key）
-  2. build_db           apps / categories / stores / presets / mcp_tools / docs / meta
-  3. build_libs         垂类库（styles / motions / flows / ads / aso / brands / design_skills）
-  4. imp_plays          plays（读 data/raw/lib/plays_*.json）
-  5. build_waves        赛道（必须最后跑：要从 apps 全量重算，且会覆盖 build_libs 写的 15 条）
-  6. imp_self           自采库 6 张表
-  7. imp_self_apps      自采元数据并进 apps 主表（必须排在 imp_self 之后：读它建的表）
-  8. imp_md             榜单库 4 张表
-  9. gen_styles         自研 DESIGN.md 生成器（调 Workers AI；额度耗尽返回 2，不算失败）
- 10. build_notebooks    研究员笔记（必须最后：要从上面所有表取证据）
- 11. rebrand_data       品牌替换（必须最后：正文里的原站品牌要换成新品牌）
- 12. build_stats        真实口径 → data/health/real_stats.json
+  2. fix_md_tool_count  把 raw/md 里写死的工具数改成实际值
+  3. fix_md_links       把 raw/md 里指向不存在路径的链接改成实际产出路径
+  4. build_db           apps / categories / stores / presets / mcp_tools / docs / meta
+  5. build_libs         垂类库（styles / motions / flows / ads / aso / brands / design_skills）
+  6. imp_plays          plays（读 data/raw/lib/plays_*.json）
+  7. build_waves        赛道（必须最后跑：要从 apps 全量重算，且会覆盖 build_libs 写的 15 条）
+  8. imp_self           自采库 6 张表
+  9. imp_self_apps      自采元数据并进 apps 主表（必须排在 imp_self 之后：读它建的表）
+ 10. imp_md             榜单库 4 张表
+ 11. gen_styles         自研 DESIGN.md 生成器（调 Workers AI；额度耗尽返回 2，不算失败）
+ 12. build_notebooks    研究员笔记（必须最后：要从上面所有表取证据）
+ 13. rebrand_data       品牌替换（必须最后：正文里的原站品牌要换成新品牌）
+ 14. build_stats        真实口径 → data/health/real_stats.json
 
 产物链（加 --site 才跑，产出 dist/ 而不是库）：
   build_site → build_llms → build_indexes → build_pages
+  → build_listing_pages → build_pick → mirror_assets
   顺序同样是硬依赖：build_site 会清空 dist/，索引与详情页必须在它之后。
 
 同步线上（加 --d1 才跑）：sync_d1.py --apply
@@ -65,6 +68,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STEPS = [
     ('fix_md_agent_note', True, '修 raw/md 里的过时接入话术'),
     ('fix_md_tool_count', True, '把 raw/md 里写死的工具数改成实际值'),
+    # 必须在 build_site 之前：索引页的链接是 build_md() 从 raw/md 原样落盘的，
+    # 这里改了路径（flows/<slug>/ → flows/cards/<slug>.md）、删掉两处 404 路径
+    # （brands/refs-zh、motion/catalog.json），dist 才会跟着变。
+    ('fix_md_links', True, '把 raw/md 里指向不存在路径的链接改成实际产出路径'),
     ('build_db', True, 'App 库（apps / categories / stores / presets / docs / meta）'),
     ('build_libs', True, '垂类库（styles / motions / flows / ads / aso / brands）'),
     ('imp_plays', True, '打法 plays'),
@@ -86,6 +93,10 @@ SITE_STEPS = [
     ('build_llms', 'llms.txt / sitemap.xml（依赖 dist 实际内容）'),
     ('build_indexes', '6 类机器索引（skill 承诺的 tsv / json / tar.gz）'),
     ('build_pages', '逐条详情页（styles/ads/aso/brands/flows 990 个 md）'),
+    # 必须排在 build_pages 之后（两者都独占目录，顺序无所谓，但 build_site 会清空
+    # dist/，所以都得在它后面）。这 907 页是索引页承诺过、但从来没产出过的：
+    # m 90 / hot 14 / web 162 / ext 589 / plays 52 —— 之前全部 404。
+    ('build_listing_pages', '榜单详情页（m/hot/web/ext/plays 907 个 md）'),
     # 必须排在 build_indexes 之后：看板要从 skills-cards.tar.gz 里抽卡片数据。
     ('build_pick', '?pick= 对比看板（skill 让 agent 交付给用户的深链，4 个库）'),
     # build_site 第 530 行会 shutil.rmtree(DIST) —— 镜像下来的二进制素材
@@ -107,6 +118,7 @@ NEEDS = {
     'imp_md': ['data/raw/md'],
     'fix_md_agent_note': ['data/raw/md/start.md'],
     'fix_md_tool_count': ['data/raw/md'],
+    'fix_md_links': ['data/raw/md'],
 }
 
 # 需要额外命令行参数的步骤。

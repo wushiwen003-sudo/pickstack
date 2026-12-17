@@ -26,6 +26,7 @@ styles/refs、styles/sheets 原站自己就 404，没有可镜像的源，skill 
 import argparse
 import json
 import os
+import re
 import sqlite3
 import sys
 
@@ -37,12 +38,53 @@ DB = os.path.join(ROOT, 'data', INSTALL['db_name'] + '.db')
 DIST = os.path.join(ROOT, 'dist')
 ORIGIN = 'https://pickstack-web.hh7516428.workers.dev'
 
+# 本脚本独占写入的详情页目录。收尾时按 emit 清单清掉这 7 个目录里的孤儿 .md。
+PAGE_DIRS = ('styles/cards', 'ads/plays', 'ads/reports', 'aso/patterns',
+             'aso/reports', 'brands/md', 'flows/cards')
+
 
 def _j(s, default):
     try:
         return json.loads(s) if s else default
     except ValueError:
         return default
+
+
+# ------------------------------------------------------------------ 范式页死链
+# aso_patterns 的正文是原站编辑内容，每条范式列了 10 款标杆 App，每款三行：
+#   - **App 名** (品类 · 收入 · Title/Sub 字数): 洞察
+#     - Teardown: <origin>/aso/reports/<id>.md
+#     - Slide #1: https://is1-ssl.mzstatic.com/...
+# aso_apps 换成自采后，220 条 Teardown 里有 132 条（60%）指向已不在库内的 id
+# （实测：引用 123 个 id，库内只剩 43 个）—— 直接落盘就是 132 个死链。
+#
+# 这里**不改库**（aso_patterns 本身是待换自采的表），只在渲染期删掉死链那一行，
+# 条目本身和 Slide 直链（mzstatic，Apple CDN 长期有效）保留；页尾统一加一句
+# 说明，而不是每条都写一遍（132 条重复文案会把页面撑爆）。
+TEARDOWN_RE = re.compile(r'^\s*-\s*Teardown:\s*\S*?/aso/reports/(\d+)\.md\s*\n',
+                         re.M)
+
+
+def fix_pattern_links(body, live_ids):
+    """删掉指向已不在 aso_apps 里的 Teardown 行，页尾补一句统一说明。
+
+    返回 (新正文, 死链数)。
+    """
+    n = [0]
+
+    def repl(m):
+        if m.group(1) in live_ids:
+            return m.group(0)
+        n[0] += 1
+        return ''
+
+    out = TEARDOWN_RE.sub(repl, body)
+    if n[0]:
+        out = out.rstrip('\n') + (
+            '\n\n> 说明：本条范式的标杆清单来自原站编辑内容。`aso_apps` 已换成自采数据，'
+            '其中 %d 款不在自采范围内，对应的 Teardown 拆解页未生成（Slide 截图直链仍有效）。\n'
+            % n[0])
+    return out, n[0]
 
 
 # ------------------------------------------------------------------ flows 卡片
@@ -124,26 +166,55 @@ def aso_report(r):
     def money(v):
         return '$%s' % '{:,}'.format(int(v)) if v else '（未记录）'
 
+    # 自采行（downloads_basis='self_collected'）的 rev/dl 一律 0 —— Apple 不公开
+    # 这两个数。写「（未记录）」还可能被读成「这 App 没量」，所以把原因写出来。
+    self_collected = raw.get('downloads_basis') == 'self_collected'
+    rev_note = '（Apple 不公开收入，本库不自采估算值）' if self_collected else '（未记录）'
+    dl_note = '（Apple 不公开下载量，本库不自采估算值）' if self_collected else '（未记录）'
+    sub_note = '（未采集：iTunes API 无 subtitle 字段）' if self_collected else '（无）'
+
     L = ['# %s — 商店页拆解' % (r['title'] or r['id']), '']
     L += [
         '- App ID: `%s`' % r['id'],
         '- 开发者: %s' % (r['dev'] or '（未记录）'),
         '- 品类: %s' % (r['cat'] or ''),
-        '- 副标题: %s' % (r['sub'] or '（无）'),
+        '- 副标题: %s' % (r['sub'] or sub_note),
         '- 标题 / 副标题字符数: %s / %s（Apple 上限各 30）' % (r['tl'], r['sl']),
-        '- 预估月收入: %s' % money(r['rev']),
-        '- 预估累计下载: %s' % ('{:,}'.format(int(r['dl'])) if r['dl'] else '（未记录）'),
+        '- 预估月收入: %s' % (money(r['rev']) if r['rev'] else rev_note),
+        '- 预估累计下载: %s' % ('{:,}'.format(int(r['dl'])) if r['dl'] else dl_note),
         '- 评分: %s（%s 条）' % (r['rat'] if r['rat'] is not None else '—',
                              '{:,}'.format(int(r['ratn'])) if r['ratn'] else '—'),
         '- 上架天数: %s' % (r['age'] or '—'),
         '- 截图数: %s' % (r['scnt'] or len(shots)),
-        '- 预览视频: %s' % ('有' if vid else '无'),
+        '- 预览视频: %s' % ('有' if vid else '（未采集）' if self_collected else '无'),
         '- 视觉调性: %s' % (r['tone'] or '（未标注）'),
-        '- 命中的截图范式: %s' % (', '.join('`%s`' % p for p in plays) if plays else '（无）'),
+        '- 命中的截图范式: %s' % (', '.join('`%s`' % p for p in plays) if plays else '（未标注）'),
         '',
     ]
+    # 自采独有的公开元数据 —— 这些原站没有，但对做 ASO 很有用
+    if raw.get('bundle_id') or raw.get('price') is not None or raw.get('languages'):
+        L += ['## 商店元数据', '']
+        for key, label in (('bundle_id', 'Bundle ID'), ('version', '当前版本'),
+                           ('formatted_price', '价格'),
+                           ('content_rating', '年龄分级'),
+                           ('minimum_os_version', '最低系统'),
+                           ('languages', '支持语言数'),
+                           ('release_date', '首次上架'),
+                           ('current_version_release_date', '当前版本发布'),
+                           ('store_url', '商店链接')):
+            v = raw.get(key)
+            if v in (None, '', 0):
+                continue
+            L.append('- %s: %s' % (label, v))
+        sz = raw.get('file_size_bytes')
+        if sz:
+            L.append('- 安装包: %.1f MB' % (sz / 1048576.0))
+        L += ['']
     if r['one']:
         L += ['## 一句话洞察', '', r['one'].strip(), '']
+    elif self_collected:
+        L += ['## 一句话洞察', '', '（未评测：本库的 tone / one / flow / plays 需人工拆解，'
+              '自采数据不含这部分）', '']
 
     # aso.md 明确要「Slide 1-3 URLs」表头 —— 表头必须逐字一致，agent 按它 grep
     L += ['## Slide 1-3 URLs', '',
@@ -188,12 +259,16 @@ def main():
     cur = con.cursor()
     total = 0
     n_files = 0
+    # 记录本次应产出的文件，用来事后清掉孤儿页 —— 数据换源后旧 id 的详情页
+    # 会留在 dist 里变成死链（实测 aso/reports 换自采后堆到 1929 个，929 个是孤儿）。
+    expected = set()
 
     def emit(rel, text):
         nonlocal total, n_files
         if text is None:
             return
         n_files += 1
+        expected.add(rel)
         if not args.check:
             total += write(rel, text)
 
@@ -208,8 +283,17 @@ def main():
         emit('ads/reports/%s.md' % r['id'], r['report'])
 
     # aso：22 条范式有正文；逐款拆解页从 aso_apps 的实测字段拼（见 aso_report）
-    for r in cur.execute('SELECT slug, body FROM aso_patterns WHERE body IS NOT NULL AND body<>""'):
-        emit('aso/patterns/%s.md' % r['slug'], r['body'])
+    # 范式正文里的 Teardown 深链按 aso_apps 的实际 id 过滤（见 fix_pattern_links）
+    live_ids = {str(r[0]) for r in cur.execute('SELECT id FROM aso_apps')}
+    n_dead = 0
+    for r in cur.execute(
+            'SELECT slug, body FROM aso_patterns '
+            'WHERE body IS NOT NULL AND body<>""').fetchall():
+        body, dead = fix_pattern_links(r['body'], live_ids)
+        n_dead += dead
+        emit('aso/patterns/%s.md' % r['slug'], body)
+    if n_dead:
+        print('范式页 Teardown 死链已改写：%d 条' % n_dead)
 
     n_aso = 0
     for r in cur.execute('SELECT * FROM aso_apps').fetchall():
@@ -231,6 +315,27 @@ def main():
             n_flow += 1
 
     con.close()
+
+    # --- 清孤儿页 -------------------------------------------------------
+    # 数据换源后旧 id 的详情页会留在 dist 里变成死链（实测 aso/reports 换自采后
+    # 堆到 1929 个，其中 929 个是原站 id 的孤儿）。只在本次 emit 过的目录里扫，
+    # 且只删 .md —— 这 7 个目录只有本脚本写（fetch_libs 抓的是 data/，build_pick
+    # 只读不写），不会误删别人的产物。
+    n_orphan = 0
+    for d in PAGE_DIRS:
+        p = os.path.join(DIST, *d.split('/'))
+        if not os.path.isdir(p):
+            continue
+        for fn in os.listdir(p):
+            rel = '%s/%s' % (d, fn)
+            if fn.endswith('.md') and rel not in expected:
+                n_orphan += 1
+                if not args.check:
+                    os.remove(os.path.join(p, fn))
+    if n_orphan:
+        print('孤儿详情页：%d 个%s'
+              % (n_orphan, '（--check，未删）' if args.check else '（已删）'))
+
     print('逐条详情页：%d 个文件，%s'
           % (n_files, '（--check，未写盘）' if args.check else '%.1f KB' % (total / 1024)))
     print('  styles/cards/     %d' % len(os.listdir(os.path.join(DIST, 'styles', 'cards')))
