@@ -33,6 +33,7 @@ D1 的三个硬限制（全部实测，不是猜的）
 （实测 brands.body 300 行有 501 处差异正是这个原因）。
 """
 import argparse
+import json
 import os
 import sqlite3
 import sys
@@ -47,9 +48,12 @@ DB = os.path.join(ROOT, 'data', 'pickstack.db')
 
 # D1 单语句绑定变量上限（实测 101，留 1 个余量）
 MAX_VARS = 100
-# 单批请求体上限（字节）。docs.body 最长 1.3 MB，apps.extra 3 MB 总量，
-# 所以按体积而不是按行数切批更安全。
-MAX_BODY = 3_000_000
+# 单批请求体上限（字节）。**这是 macOS 的单参数长度上限，不是 D1 的限制。**
+# cf d1 query 的 --body 是一个命令行参数，macOS 的 MAX_ARG_STRLEN 是 1 MB
+# （实测二分：1,018,679 字节 OK，再大就 OSError: Argument list too long）。
+# 第一次灌 apps 就是按「估算体积 3 MB」切批，撞的正是这个 —— D1 本身收 1.3 MB
+# 的 docs.body 毫无问题。留 200 KB 余量给 JSON 转义与外壳。
+MAX_BODY = 800_000
 # 单批最多语句数。实测 400 条 OK，但批太大失败时重试代价高。
 MAX_STMTS = 200
 
@@ -106,10 +110,17 @@ def remote_fingerprint(t, cols, types):
     return [r['n']] + [r[k] for k in r if k != 'n']
 
 
-def build_batches(con, t, cols):
-    """生成 [(sql, params), ...] —— 全部 INSERT，调用方自己加 DELETE。
+def build_batches(con, t, cols, pk=None):
+    """生成 [{'sql':..,'params':[..]}, ...] —— 全部 INSERT，调用方自己加 DELETE。
 
     每条 INSERT 的行数受绑定变量上限约束：rows_per_stmt = max(1, MAX_VARS // len(cols))。
+    批的切分按**序列化后的真实字节数**，不是估算 —— 估算会漏掉 JSON 转义
+    （中文在 ensure_ascii=False 下不转义，但引号/反斜杠/控制字符会膨胀），
+    第一次灌 apps 就是按估算切批撞的 ARG_MAX。
+
+    单行超限的行（docs./apps/index 的 body 有 1.3 MB）走分片追加：
+    先 INSERT 一行把大列留空，再 UPDATE 用 `col = col || ?` 逐段拼回去。
+    代价是这条路径不能和其他语句同批（必须顺序执行），所以单独 yield。
     """
     ph = '(%s)' % ', '.join(['?'] * len(cols))
     rows_per = max(1, MAX_VARS // max(1, len(cols)))
@@ -118,35 +129,109 @@ def build_batches(con, t, cols):
     batch = []
     buf = []
     size = 0
+    bsize = 0  # 当前 batch 已积累的序列化字节数
+    oversized = []
+
+    def stmt_size(sql, params):
+        return len(json.dumps({'sql': sql, 'params': params},
+                              ensure_ascii=False).encode('utf-8'))
 
     def flush_buf():
-        nonlocal buf, size
+        nonlocal buf, size, bsize
         if not buf:
             return
         sql = 'INSERT INTO "%s" (%s) VALUES %s' % (
             t, ', '.join('"%s"' % c for c in cols), ', '.join([ph] * len(buf)))
         params = [v for row in buf for v in row]
         batch.append({'sql': sql, 'params': params})
+        bsize += stmt_size(sql, params)
         buf = []
         size = 0
 
+    def flush_batch():
+        nonlocal batch, bsize
+        if batch:
+            yield_batch = batch
+            batch = []
+            bsize = 0
+            return yield_batch
+        return None
+
+    # 累计的是「这条语句序列化后的真实字节数」。按估算切批不可靠：
+    # 估算只算了参数长度，漏了 SQL 文本本身，而 styles.body / apps.extra 这类
+    # 大正文列会让一条语句的 SQL 文本与参数同量级 —— 实测按估算切出来的
+    # styles 单批 5.2 MB、apps 单批 1.1 MB，都超了 macOS 的 1 MB 单参数上限。
     for row in cur:
         vals = list(row)
-        # 体积估算：按 str 长度算，非 str（int/float/None）给个下限
-        sz = sum(len(v) if isinstance(v, str) else 8 for v in vals) + len(cols) * 3
+        one_sql = 'INSERT INTO "%s" (%s) VALUES %s' % (
+            t, ', '.join('"%s"' % c for c in cols), ph)
+        sz = stmt_size(one_sql, vals)
+        if sz > MAX_BODY:
+            if not pk:
+                raise RuntimeError(
+                    '%s 有单行超上限（%d 字节）且表没有主键，无法分片追加。'
+                    % (t, sz))
+            oversized.append(vals)
+            continue
         if buf and (len(buf) >= rows_per or size + sz > MAX_BODY):
             flush_buf()
         buf.append(vals)
         size += sz
-        if len(batch) >= MAX_STMTS:
-            yield batch
-            batch = []
+        # 必须连 batch 的累计体积一起看：只卡语句数（200 条）时，
+        # 一条语句塞 3 行 styles 就是 600 行正文，远超 1 MB。
+        if len(batch) >= MAX_STMTS or bsize + size > MAX_BODY:
+            flush_buf()
+            b = flush_batch()
+            if b:
+                yield b
     flush_buf()
-    if batch:
-        yield batch
+    b = flush_batch()
+    if b:
+        yield b
+
+    # 超大行：每个大列单独分片，单条语句单发（顺序必须保证，不能同批）
+    for vals in oversized:
+        for st in chunked_insert(t, cols, pk, vals):
+            yield [st]
+
+
+def chunked_insert(t, cols, pk, vals):
+    """把一行超大的数据拆成「INSERT 占位 + 逐段 UPDATE 追加」。
+
+    只对超长的**文本**列分片；其余列正常 INSERT。大列先写空串，之后每段
+    `col = col || ?` 拼上去，每段控制在 MAX_BODY 以内。
+    """
+    idx = {c: i for i, c in enumerate(cols)}
+    pk_idx = [idx[k] for k in pk]
+    big = [c for c in cols
+           if isinstance(vals[idx[c]], str) and len(vals[idx[c]]) > 200_000]
+
+    head = list(vals)
+    for c in big:
+        head[idx[c]] = ''
+    ph = '(%s)' % ', '.join(['?'] * len(cols))
+    sql = 'INSERT INTO "%s" (%s) VALUES %s' % (
+        t, ', '.join('"%s"' % c for c in cols), ph)
+    yield {'sql': sql, 'params': head}
+
+    where = ' AND '.join('"%s" = ?' % k for k in pk)
+    for c in big:
+        text = vals[idx[c]]
+        # 每段留足余量：一个批只放一条语句，JSON 外壳与 SQL 文本都要算进去
+        step = MAX_BODY // 2
+        for off in range(0, len(text), step):
+            yield {'sql': 'UPDATE "%s" SET "%s" = "%s" || ? WHERE %s'
+                          % (t, c, c, where),
+                   'params': [text[off:off + step]] + [vals[i] for i in pk_idx]}
 
 
 def send(stmts, label):
+    # 预检：--body 是命令行参数，超了会在 exec 阶段才炸（OSError: Argument list
+    # too long），那时已经没法给出有用的上下文。这里先按真实序列化体积拦下来。
+    body = json.dumps({'batch': stmts}, ensure_ascii=False).encode('utf-8')
+    if len(body) > 1_000_000:
+        raise RuntimeError('%s 批体积 %d 字节超 macOS 单参数上限（1 MB）'
+                           % (label, len(body)))
     r = d1cli.batch(stmts)
     bad = [x for x in r if isinstance(x, dict) and not x.get('success', True)]
     if bad:
@@ -167,7 +252,7 @@ def sync_table(con, t, apply):
     send([{'sql': 'DELETE FROM "%s"' % t}], '%s 清空' % t)
 
     sent = 0
-    for i, batch in enumerate(build_batches(con, t, cols), 1):
+    for i, batch in enumerate(build_batches(con, t, cols, pk_of(con, t)), 1):
         send(batch, '%s 第 %d 批' % (t, i))
         sent += len(batch)
         if i % 20 == 0:
