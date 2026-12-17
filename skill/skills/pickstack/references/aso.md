@@ -56,5 +56,11 @@ for a in sorted(hits, key=lambda a: -a["rev"])[:15]:
    python3 <skill-dir>/scripts/render-aso.py opt3/*.html -o /tmp/pickstack-aso/out/option-3
    python3 <skill-dir>/scripts/render-aso.py --compare /tmp/pickstack-aso/out/option-1 /tmp/pickstack-aso/out/option-2 /tmp/pickstack-aso/out/option-3 -o /tmp/pickstack-aso/out/compare_options.png
    ```
+   **两个前置依赖，缺了会降级而不是报错**（实测行为，别误判成脚本坏了）：
+   - **Chrome / Chromium** —— 脚本自动探测，找不到就传 `--chrome /path/to/chrome`。没有它渲染不出图。
+   - **Pillow**（`pip install pillow`）—— 缺了只打印一行 warning，不影响单屏出图：实测纯色背景页面
+     仍输出 `8-bit/color RGB`（无 alpha），但**不会**生成 `search_3up_preview.png` 拼接预览，
+     且带透明元素的页面**可能**保留 alpha 通道（App Store Connect 不接受带 alpha 的图）。
+     所以：只要要交付并排对比图，或页面里有透明元素，就先装上。
 3. 自己**看图检查** `compare_options.png`（以及任何偏紧的单屏）。交付前修掉被裁切的标题、重叠的卡片、落单的字符，以及读不清的小字。
 4. 呈现对比图、3 个可直接上传的文件夹，以及已校验的元数据（在用户做出选择之前，不要覆盖项目里已有的元数据文件）。末尾附一个可选的 `?pick=` 链接（`https://pickstack-web.hh7516428.workers.dev/aso/?pick=<id1>,<id2>,...`），方便他们想换成别的商店页参考时使用。*（只有用户明确要求先浏览参考时，才一开始就发 `?pick=`；只有用户明确只要 1 套时，才只渲染 1 套。）*
