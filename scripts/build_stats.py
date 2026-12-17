@@ -7,6 +7,7 @@
 用法：python3 scripts/build_stats.py [--out data/health/real_stats.json]
 """
 import argparse
+import collections
 import datetime
 import json
 import os
@@ -249,6 +250,25 @@ def build(con):
         d['notebooks_note'] = ('仓库内没有 experts/ 目录，也没有 notebooks 表；'
                                '先跑 python3 scripts/build_notebooks.py')
     d['notes'] = 0  # 原站的 notes 是另一条产品线，我们没有对应数据源
+    if 'design_skills' in tables:
+        # design_skills 的 badge 不在列上，而在 raw JSON 里（上游抓取时没拆列）。
+        # Skill 文案里写死了「743 条 = 723 卡片 + 20 excluded」，但库里实际
+        # 只有 8 条标了「暂不推荐」—— 卡片数必须按 badge 真实分布算，
+        # 否则 agent 按文案去 `ls cards | wc -l` 会对不上。
+        badges = collections.Counter()
+        for (raw,) in con.execute('SELECT raw FROM design_skills'):
+            try:
+                badges[(json.loads(raw) or {}).get('badge')] += 1
+            except Exception:  # noqa: BLE001
+                badges['(raw 解析失败)'] += 1
+        total = sum(badges.values())
+        excl = badges.get('暂不推荐', 0)
+        d['design_skills_badges'] = dict(badges)
+        d['design_skills_total'] = total
+        d['design_skills_excluded'] = excl
+        d['design_skills_cards'] = total - excl
+        d['design_skills_note'] = ('badge 在 design_skills.raw 里；'
+                                   '卡片数 = 总数 - 暂不推荐数（scripts/build_indexes.py 按同一口径产出）')
     out['derived'] = d
 
     # --- 展示用文案（由真实数字生成，避免手写）

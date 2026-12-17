@@ -83,6 +83,11 @@ def _rules():
         ('STRINGER_', TOOL.upper() + '_'),
         # --- 域名
         ('https://stringers.io/en/start.html', ORIGIN + '/start.html'),
+        # 站点只发中文版，没有 /en/* 英文版页面。上游的 /en/ 链接必须在这里一并拍平，
+        # 否则数据行 / md 正文里的 /en/xxx 会变成静态站上 404 的死链（实测 11 个 404 里
+        # 有 5 个是 /en/*）。必须排在下面通用的 'https://stringers.io' 之前（长串优先）。
+        ('https://stringers.io/en/', ORIGIN + '/'),
+        ('http://stringers.io/en/', ORIGIN + '/'),
         # API 分域部署时，/api/* 要指向 API 服务而不是静态站。必须排在
         # 下面通用的 'https://stringers.io' 之前（长串优先），否则会被它
         # 先吃掉，agent 拿到一个静态站上 404 的地址。

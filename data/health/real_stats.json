@@ -5,74 +5,74 @@
       "AI聊天助手": 42,
       "AI视频": 43,
       "AI陪伴角色聊天": 42,
-      "AI音乐": 40,
-      "VPN安全": 40,
-      "专注自律": 40,
       "乐器音乐学习": 42,
-      "习惯打卡": 40,
-      "体育赛事": 40,
-      "借贷现金": 40,
-      "健身": 40,
-      "医疗健康": 41,
+      "健身": 72,
+      "医疗健康": 43,
+      "商务办公": 45,
+      "地图导航": 41,
       "壁纸小组件": 41,
-      "天气": 41,
-      "学习辅导": 41,
+      "天气": 56,
+      "学习辅导": 105,
       "宗教信仰": 42,
       "家庭定位": 41,
-      "扫描PDF": 41,
-      "文件工具": 41,
-      "游戏辅助": 42,
-      "漫画": 41,
+      "影视流媒体": 110,
+      "效率待办": 100,
+      "文件工具": 54,
+      "旅行出行": 64,
+      "游戏辅助": 152,
       "直播社交": 43,
-      "相机拍照": 41,
+      "相机拍照": 69,
       "短剧": 42,
-      "社交通讯": 41,
+      "社交通讯": 92,
       "约会交友": 44,
-      "网文阅读": 44,
-      "菜谱": 42,
-      "视频剪辑": 41
+      "网文阅读": 46,
+      "菜谱": 62,
+      "视频剪辑": 48,
+      "记账预算": 63,
+      "购物电商": 60,
+      "音乐播客": 69
     },
     "by_store": {
-      "ios": 1379,
-      "play": 1544
+      "ios": 1802,
+      "play": 1708
     },
     "distinct": {
-      "app_id": 324,
-      "developer": 2289,
-      "name": 2588,
-      "store_app_id_pairs": 326
+      "app_id": 911,
+      "developer": 2753,
+      "name": 3140,
+      "store_app_id_pairs": 913
     },
     "duplicate_store_name_groups": 8,
     "flags": {
       "ads_active": 26,
       "ads_checked": 591,
       "has_iap": 1519,
-      "is_game": 0,
-      "on_grossing": 324,
+      "is_game": 110,
+      "on_grossing": 378,
       "researched": 295,
       "rev_is_floor": 6
     },
-    "with_app_id": 324,
-    "with_release_date": 315,
-    "with_url": 324
+    "with_app_id": 911,
+    "with_release_date": 738,
+    "with_url": 1090
   },
   "apps_distribution": {
     "age_days": {
       "label": "上架天数",
       "max": 6626,
-      "mean": 2897.3091,
-      "min": 3,
-      "n": 2844,
+      "mean": 2898.6327,
+      "min": 1,
+      "n": 3267,
       "quantiles": {
-        "p25": 1339,
-        "p5": 310,
-        "p50": 2762,
-        "p75": 4287,
-        "p90": 5413,
-        "p95": 5835,
-        "p99": 6310
+        "p25": 1309,
+        "p5": 257,
+        "p50": 2789,
+        "p75": 4330,
+        "p90": 5441,
+        "p95": 5840,
+        "p99": 6344
       },
-      "zero_or_null": 79
+      "zero_or_null": 243
     },
     "dev_apps": {
       "label": "同开发者 App 数",
@@ -89,7 +89,7 @@
         "p95": 27,
         "p99": 56
       },
-      "zero_or_null": 0
+      "zero_or_null": 587
     },
     "dev_rev": {
       "label": "同开发者合计月收入",
@@ -106,24 +106,24 @@
         "p95": 12940020,
         "p99": 36660663
       },
-      "zero_or_null": 0
+      "zero_or_null": 587
     },
     "downloads_month": {
       "label": "月下载量",
       "max": 86817653,
-      "mean": 630820.0894,
+      "mean": 525263.8201,
       "min": 0,
-      "n": 2921,
+      "n": 3508,
       "quantiles": {
-        "p25": 21958,
-        "p5": 6084,
-        "p50": 71684,
-        "p75": 245654,
-        "p90": 900359,
-        "p95": 1937242,
-        "p99": 9027385
+        "p25": 9920,
+        "p5": 0,
+        "p50": 45321,
+        "p75": 183840,
+        "p90": 718415,
+        "p95": 1567151,
+        "p99": 7548944
       },
-      "zero_or_null": 4
+      "zero_or_null": 591
     },
     "growth_pct": {
       "label": "近 7 天评分增速 %",
@@ -140,41 +140,41 @@
         "p95": 14.6,
         "p99": 78.3
       },
-      "zero_or_null": 225
+      "zero_or_null": 812
     },
     "rating": {
       "label": "评分（0–5）",
       "max": 5.0,
-      "mean": 4.4558,
-      "min": 1.11,
-      "n": 2541,
+      "mean": 4.4606,
+      "min": 0.0,
+      "n": 3137,
       "quantiles": {
         "p25": 4.32,
-        "p5": 3.66,
-        "p50": 4.58,
-        "p75": 4.73,
-        "p90": 4.82,
-        "p95": 4.86,
-        "p99": 4.91
+        "p5": 3.60429,
+        "p50": 4.6,
+        "p75": 4.74,
+        "p90": 4.83,
+        "p95": 4.87,
+        "p99": 4.92
       },
-      "zero_or_null": 382
+      "zero_or_null": 377
     },
     "ratings": {
       "label": "评分数",
-      "max": 249625909,
-      "mean": 1299902.7147,
-      "min": 2,
-      "n": 2902,
+      "max": 52154882,
+      "mean": 644066.215,
+      "min": 0,
+      "n": 3489,
       "quantiles": {
-        "p25": 26811,
-        "p5": 3462,
-        "p50": 99792,
-        "p75": 414803,
-        "p90": 1561757,
-        "p95": 3864182,
-        "p99": 21480741
+        "p25": 14812,
+        "p5": 305,
+        "p50": 67897,
+        "p75": 301985,
+        "p90": 1197205,
+        "p95": 2591649,
+        "p99": 10496420
       },
-      "zero_or_null": 21
+      "zero_or_null": 25
     },
     "ratings_new_30d": {
       "label": "近 30 天新增评分数",
@@ -191,62 +191,62 @@
         "p95": 142590,
         "p99": 1012835
       },
-      "zero_or_null": 2616
+      "zero_or_null": 3203
     },
     "rev": {
       "label": "估算月收入（美元）",
       "max": 27607934,
-      "mean": 1181392.3017,
-      "min": 263,
-      "n": 2923,
+      "mean": 983820.4268,
+      "min": 0,
+      "n": 3510,
       "quantiles": {
-        "p25": 211769,
-        "p5": 44986,
-        "p50": 558085,
-        "p75": 1154230,
-        "p90": 2334577,
-        "p95": 3921718,
-        "p99": 15025964
+        "p25": 79165,
+        "p5": 0,
+        "p50": 409284,
+        "p75": 957184,
+        "p90": 2024487,
+        "p95": 3536717,
+        "p99": 13476889
       },
-      "zero_or_null": 0
+      "zero_or_null": 587
     },
     "rev_hi": {
       "label": "估算月收入上界",
       "max": 72895068,
-      "mean": 1988780.9583,
-      "min": 1318,
-      "n": 2923,
+      "mean": 1656184.2567,
+      "min": 0,
+      "n": 3510,
       "quantiles": {
-        "p25": 401187,
-        "p5": 107289,
-        "p50": 948979,
-        "p75": 1823280,
-        "p90": 3635171,
-        "p95": 5833115,
-        "p99": 25561730
+        "p25": 188944,
+        "p5": 0,
+        "p50": 702186,
+        "p75": 1575940,
+        "p90": 3129382,
+        "p95": 5224955,
+        "p99": 21388714
       },
-      "zero_or_null": 0
+      "zero_or_null": 587
     },
     "rev_lo": {
       "label": "估算月收入下界",
       "max": 212242,
-      "mean": 41905.0558,
-      "min": 90,
-      "n": 2923,
+      "mean": 34897.0023,
+      "min": 0,
+      "n": 3510,
       "quantiles": {
-        "p25": 20503,
-        "p5": 3909,
-        "p50": 39087,
-        "p75": 57685,
-        "p90": 74769,
-        "p95": 87866,
-        "p99": 151531
+        "p25": 7215,
+        "p5": 0,
+        "p50": 32623,
+        "p75": 53203,
+        "p90": 71887,
+        "p95": 83812,
+        "p99": 145904
       },
-      "zero_or_null": 0
+      "zero_or_null": 587
     }
   },
   "db": "data/pickstack.db",
-  "db_bytes": 44216320,
+  "db_bytes": 46694400,
   "derived": {
     "ad_libs": 1,
     "ads_distinct_apps": 222,
@@ -254,6 +254,15 @@
       "www.facebook.com": 814
     },
     "ads_with_teardown_report": 115,
+    "design_skills_badges": {
+      "值得装": 193,
+      "暂不推荐": 8,
+      "看场景备选": 542
+    },
+    "design_skills_cards": 735,
+    "design_skills_excluded": 8,
+    "design_skills_note": "badge 在 design_skills.raw 里；卡片数 = 总数 - 暂不推荐数（scripts/build_indexes.py 按同一口径产出）",
+    "design_skills_total": 743,
     "docs_paths": [
       "/about",
       "/ads/index",
@@ -308,7 +317,7 @@
       "pricing": 7,
       "ui": 8
     },
-    "notebooks_evidence_sum": 48880,
+    "notebooks_evidence_sum": 52344,
     "notebooks_note": "notebooks 表由 scripts/build_notebooks.py 从库内真实数据生成；ask_anything(action=list|grep|read) 可读",
     "notes": 0,
     "plays_count": 52,
@@ -328,21 +337,21 @@
     ],
     "reviews": 0,
     "reviews_note": "库内没有 reviews / comments 表；仅有 flows.reviews_total 的差评结构计数",
-    "waves_apps_sum": 1461
+    "waves_apps_sum": 1701
   },
   "display": {
     "ad_libs": "1 个",
-    "apps": "2,923",
-    "apps_zh": "2,923",
+    "apps": "3,510",
+    "apps_zh": "3,510",
     "notebooks": "59",
     "notes": "0",
     "plays": "52",
     "reports": "2",
     "reviews": "0（库内无评论表）",
     "reviews_zh": "0",
-    "waves": "229"
+    "waves": "262"
   },
-  "generated_at": "2026-12-14T23:32:00",
+  "generated_at": "2026-12-17T13:48:18",
   "generator": "scripts/build_stats.py",
   "note": "本文件所有数字均由数据库实际聚合得出，不含任何宣称值。",
   "tables": {
@@ -514,68 +523,68 @@
     "apps": {
       "fields": {
         "ads_active": {
-          "filled": 0.2022,
-          "null_or_empty": 0.7978
+          "filled": 0.1684,
+          "null_or_empty": 0.8316
         },
         "ads_checked": {
           "filled": 1.0,
           "null_or_empty": 0.0
         },
         "age_days": {
-          "filled": 0.973,
-          "null_or_empty": 0.027
+          "filled": 0.9308,
+          "null_or_empty": 0.0692
         },
         "app_id": {
-          "filled": 0.1108,
-          "null_or_empty": 0.8892
+          "filled": 0.2595,
+          "null_or_empty": 0.7405
         },
         "category": {
           "filled": 1.0,
           "null_or_empty": 0.0
         },
         "dev_apps": {
-          "filled": 1.0,
-          "null_or_empty": 0.0
+          "filled": 0.8328,
+          "null_or_empty": 0.1672
         },
         "dev_rev": {
-          "filled": 1.0,
-          "null_or_empty": 0.0
+          "filled": 0.8328,
+          "null_or_empty": 0.1672
         },
         "developer": {
           "filled": 1.0,
           "null_or_empty": 0.0
         },
         "downloads_month": {
-          "filled": 0.9993,
-          "null_or_empty": 0.0007
+          "filled": 0.9994,
+          "null_or_empty": 0.0006
         },
         "extra": {
-          "filled": 0.1108,
-          "null_or_empty": 0.8892
+          "filled": 0.2595,
+          "null_or_empty": 0.7405
         },
         "genre": {
-          "filled": 0.1108,
-          "null_or_empty": 0.8892
+          "filled": 0.2595,
+          "null_or_empty": 0.7405
         },
         "grade": {
-          "filled": 0.0174,
-          "null_or_empty": 0.9826
+          "filled": 0.0145,
+          "null_or_empty": 0.9855
         },
         "growth_pct": {
-          "filled": 0.988,
-          "null_or_empty": 0.012
+          "filled": 0.8228,
+          "null_or_empty": 0.1772
         },
         "has_iap": {
-          "filled": 0.5303,
-          "null_or_empty": 0.4697
+          "filled": 0.4416,
+          "null_or_empty": 0.5584
         },
         "icon": {
-          "filled": 0.9446,
-          "null_or_empty": 0.0554
+          "filled": 0.955,
+          "null_or_empty": 0.045
         },
         "is_game": {
-          "filled": 0.1108,
-          "null_or_empty": 0.8892
+          "filled": 0.2595,
+          "null_or_empty": 0.7405
         },
         "key": {
           "filled": 1.0,
@@ -586,32 +595,32 @@
           "null_or_empty": 0.0
         },
         "on_grossing": {
-          "filled": 0.1108,
-          "null_or_empty": 0.8892
+          "filled": 0.2635,
+          "null_or_empty": 0.7365
         },
         "page": {
-          "filled": 0.0174,
-          "null_or_empty": 0.9826
+          "filled": 0.0145,
+          "null_or_empty": 0.9855
         },
         "price": {
-          "filled": 0.9719,
-          "null_or_empty": 0.0281
+          "filled": 0.9299,
+          "null_or_empty": 0.0701
         },
         "rating": {
-          "filled": 0.8693,
-          "null_or_empty": 0.1307
+          "filled": 0.8937,
+          "null_or_empty": 0.1063
         },
         "ratings": {
-          "filled": 0.9928,
-          "null_or_empty": 0.0072
+          "filled": 0.994,
+          "null_or_empty": 0.006
         },
         "ratings_new_30d": {
-          "filled": 0.1108,
-          "null_or_empty": 0.8892
+          "filled": 0.0923,
+          "null_or_empty": 0.9077
         },
         "release_date": {
-          "filled": 0.1078,
-          "null_or_empty": 0.8922
+          "filled": 0.2103,
+          "null_or_empty": 0.7897
         },
         "researched": {
           "filled": 1.0,
@@ -630,49 +639,49 @@
           "null_or_empty": 0.0
         },
         "spark": {
-          "filled": 1.0,
-          "null_or_empty": 0.0
+          "filled": 0.8328,
+          "null_or_empty": 0.1672
         },
         "store": {
           "filled": 1.0,
           "null_or_empty": 0.0
         },
         "url": {
-          "filled": 0.1108,
-          "null_or_empty": 0.8892
+          "filled": 0.3105,
+          "null_or_empty": 0.6895
         },
         "us_grossing_cat": {
-          "filled": 0.7602,
-          "null_or_empty": 0.2398
+          "filled": 0.633,
+          "null_or_empty": 0.367
         },
         "us_grossing_overall": {
-          "filled": 0.1139,
-          "null_or_empty": 0.8861
+          "filled": 0.1063,
+          "null_or_empty": 0.8937
         },
         "what": {
           "filled": 0.9997,
           "null_or_empty": 0.0003
         },
         "why": {
-          "filled": 0.0174,
-          "null_or_empty": 0.9826
+          "filled": 0.0145,
+          "null_or_empty": 0.9855
         }
       },
       "lowest_filled": [
         {
           "column": "grade",
-          "filled": 0.0174
+          "filled": 0.0145
         },
         {
           "column": "why",
-          "filled": 0.0174
+          "filled": 0.0145
         },
         {
           "column": "page",
-          "filled": 0.0174
+          "filled": 0.0145
         }
       ],
-      "rows": 2923
+      "rows": 3510
     },
     "appstore_apps": {
       "rows": 581
@@ -1461,16 +1470,16 @@
           "null_or_empty": 0.0
         },
         "description": {
-          "filled": 0.9934,
-          "null_or_empty": 0.0066
+          "filled": 0.9945,
+          "null_or_empty": 0.0055
         },
         "name": {
           "filled": 1.0,
           "null_or_empty": 0.0
         },
         "primary_color": {
-          "filled": 0.9169,
-          "null_or_empty": 0.0831
+          "filled": 0.9307,
+          "null_or_empty": 0.0693
         },
         "rounded": {
           "filled": 1.0,
@@ -1492,18 +1501,18 @@
       "lowest_filled": [
         {
           "column": "primary_color",
-          "filled": 0.9169
+          "filled": 0.9307
         },
         {
           "column": "description",
-          "filled": 0.9934
+          "filled": 0.9945
         },
         {
           "column": "slug",
           "filled": 1.0
         }
       ],
-      "rows": 301
+      "rows": 361
     },
     "waves": {
       "fields": {
@@ -1512,8 +1521,8 @@
           "null_or_empty": 0.0
         },
         "median_age": {
-          "filled": 1.0,
-          "null_or_empty": 0.0
+          "filled": 0.9924,
+          "null_or_empty": 0.0076
         },
         "n_apps": {
           "filled": 1.0,
@@ -1538,19 +1547,19 @@
       },
       "lowest_filled": [
         {
+          "column": "median_age",
+          "filled": 0.9924
+        },
+        {
           "column": "name",
           "filled": 1.0
         },
         {
           "column": "n_apps",
           "filled": 1.0
-        },
-        {
-          "column": "n_earning",
-          "filled": 1.0
         }
       ],
-      "rows": 229
+      "rows": 262
     },
     "web_products": {
       "rows": 162

@@ -108,6 +108,13 @@ def build(con):
     ADS = [dict(r) for r in q(con, 'SELECT * FROM ads')]
     ASO = [dict(r) for r in q(con, 'SELECT * FROM aso_apps')]
     APPS = [dict(r) for r in q(con, 'SELECT * FROM apps')]
+    # 收入类统计只认「有收入值」的行。
+    # 自采进来的 587 行（downloads_basis='self_collected'）刻意 rev=0 —— Apple 和
+    # Google 都不公开下载量与收入，填估算值会制造「看起来是实测」的假数据。
+    # 若把它们混进中位/分位/相关系数，587 个 0 会把每个品类的中位收入压到 0
+    # （实测 6 个品类中位变 0，category-revenue 那篇直接除零崩掉）。
+    # 所以笔记里的收入口径一律走 REV_APPS，并在文案里说清样本数。
+    REV_APPS = [a for a in APPS if a['rev']]
     n_flows = len(F)
     n_screens = len(FS)
     pw_screens = [s for s in FS if s['grp'] == 'paywall']
@@ -1809,10 +1816,10 @@ def build(con):
          ] + ['| %s | %d | %s |' % (k, len(b[k]), money(statistics.median(b[k])))
               for k in ['少于 1K', '1K–10K', '10K–100K', '100K 以上']] + [
              '- 反过来按评分分档：<4.0（%d 个）中位 %s，4.8 以上（%d 个）中位 %s —— 高分不等于高收入。' % (
-                 sum(1 for a in APPS if a['rating'] is not None and a['rating'] < 4.0),
-                 money(statistics.median([a['rev'] for a in APPS if a['rating'] is not None and a['rating'] < 4.0])),
-                 sum(1 for a in APPS if a['rating'] is not None and a['rating'] >= 4.8),
-                 money(statistics.median([a['rev'] for a in APPS if a['rating'] is not None and a['rating'] >= 4.8]))),
+                 sum(1 for a in REV_APPS if a['rating'] is not None and a['rating'] < 4.0),
+                 money(statistics.median([a['rev'] for a in REV_APPS if a['rating'] is not None and a['rating'] < 4.0])),
+                 sum(1 for a in REV_APPS if a['rating'] is not None and a['rating'] >= 4.8),
+                 money(statistics.median([a['rev'] for a in REV_APPS if a['rating'] is not None and a['rating'] >= 4.8]))),
              '',
              '## 出处',
              '- `apps.ratings` / `apps.rating` × `apps.rev`（%d 行）' % n_apps,
@@ -1943,7 +1950,7 @@ def build(con):
                  sum(1 for a in ads_g if a['ads_longest_days'] > 365),
                  money(statistics.median([a['rev'] for a in ads_g if a['ads_longest_days'] > 365]))),
              '- 在投广告条数与收入的秩相关 %.3f，同样接近 0。' % (
-                 rho([(a['ads_active'], a['rev']) for a in APPS if a['ads_active']]) or 0),
+                 rho([(a['ads_active'], a['rev']) for a in REV_APPS if a['ads_active']]) or 0),
              '',
              '## 出处',
              '- `apps.ads_checked` / `ads_active` / `ads_longest_days` × `apps.rev`',
@@ -1988,7 +1995,7 @@ def build(con):
          n_apps)
 
     cat_rev = defaultdict(list)
-    for a in APPS:
+    for a in REV_APPS:
         if a['category']:
             cat_rev[a['category']].append(a['rev'])
     cat_rows = sorted(((k, len(v), statistics.median(v), max(v)) for k, v in cat_rev.items()

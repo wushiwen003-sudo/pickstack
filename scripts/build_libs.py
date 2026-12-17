@@ -258,7 +258,21 @@ def md_summary(text, n=200):
 # ------------------------------------------------------------------ 各表导入
 
 def imp_styles(cur):
-    data = jload('styles.json', {}) or {}
+    # 自研产物优先：data/raw/self/styles/<slug>.md（scripts/gen_styles.py 用 Workers AI
+    # 生成的 DESIGN.md）。同 slug 时自研覆盖抓取结果 —— 目标是逐步把库换成自研数据，
+    # 所以「自研有就先用自研」。没有自研产物时回退到 data/raw/lib/styles.json（原站）。
+    self_dir = os.path.join(RAW, 'self', 'styles')
+    data = {}
+    lib = jload('styles.json', {}) or {}
+    if os.path.isdir(self_dir):
+        for fn in sorted(os.listdir(self_dir)):
+            if not fn.endswith('.md'):
+                continue
+            with open(os.path.join(self_dir, fn), encoding='utf-8') as f:
+                data[fn[:-3]] = f.read()
+    n_self = len(data)
+    for slug, text in lib.items():
+        data.setdefault(slug, text)
     rows = []
     for slug, text in data.items():
         fm, body = parse_frontmatter(text)
@@ -272,7 +286,7 @@ def imp_styles(cur):
             text, len(text),
         ))
     cur.executemany('INSERT OR REPLACE INTO styles VALUES (%s)' % ','.join(['?'] * 11), rows)
-    print('styles 入库 %d' % len(rows))
+    print('styles 入库 %d（自研 %d + 抓取 %d）' % (len(rows), n_self, len(rows) - n_self))
 
 
 def imp_motions(cur):

@@ -173,6 +173,29 @@ def truthify(text):
         text = re.sub(r'4-platform \(Meta / Google / TikTok / Apple\) ad creatives',
                       'Meta-only ad creatives (the DB has no Google / TikTok / Apple ad rows)',
                       text)
+    # design-skills 的「743 = 723 卡片 + 20 excluded」是上游写死的，与本库不符。
+    # 库内 badge 实际分布：值得装 193 / 看场景备选 542 / 暂不推荐 8
+    # → 卡片 735 + excluded 8（scripts/build_indexes.py 按同一口径产出 tar.gz）。
+    # 注意 references 是从上游仓库 copytree 覆盖式拷贝的，直接改产物会在下次重建时
+    # 被退回旧值，所以必须在这里替换。
+    ds_total = der.get('design_skills_total')
+    ds_cards = der.get('design_skills_cards')
+    ds_excl = der.get('design_skills_excluded')
+    if ds_total and ds_cards is not None and ds_excl is not None:
+        text = re.sub(r'\b743 (?:open-source design Skills|tested design skills|tested '
+                      r'open-source design Skills)',
+                      '%d open-source design Skills' % ds_total, text)
+        text = re.sub(r'\b\d+ recommendable test cards plus a \d+-entry excluded list',
+                      '%d recommendable test cards plus a %d-entry excluded list'
+                      % (ds_cards, ds_excl), text)
+        text = re.sub(r'plus a 8-entry excluded list', 'plus an 8-entry excluded list', text)
+        text = re.sub(r'# expect \d+', '# expect %d' % ds_cards, text)
+        text = re.sub(r'\(\d+ cards\)', '(%d cards)' % ds_cards, text)
+        text = re.sub(r'the \d+ excluded Skills', 'the %d excluded Skills' % ds_excl, text)
+        text = re.sub(r'\(\d+ `cards/<slug>\.md` \+ \d+ excluded\)',
+                      '(%d `cards/<slug>.md` + %d excluded)' % (ds_cards, ds_excl), text)
+        text = re.sub(r'never one of the \d+ in `excluded\.md`',
+                      'never one of the %d in `excluded.md`' % ds_excl, text)
     return text
 
 # ------------------------------------------------------------------ 接口说明
@@ -362,6 +385,23 @@ def mcp_free(t):
     return t
 
 
+def zh_override(rel):
+    """自研中文提示词覆盖层。
+
+    上游仓库（/tmp/stringers_repo/skills/stringers/）的 SKILL.md 与 references 全是英文，
+    而我们对外只发中文版。直接把产物改成中文会在下次重建时被 copytree 覆盖回去，
+    所以中文内容单独放在 data/skill_zh/<rel>，构建时若存在就整份替换上游原文。
+
+    覆盖文件仍然是「源」而不是「产物」：照样过一遍 brand_replace / mcp_free /
+    truthify / open_mode_clean，这样域名、仓库、真实口径变了中文版会跟着变。
+    """
+    p = os.path.join(ROOT, 'data', 'skill_zh', rel)
+    if not os.path.isfile(p):
+        return None
+    with open(p, encoding='utf-8') as f:
+        return f.read()
+
+
 def build(src):
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -372,31 +412,36 @@ def build(src):
     os.makedirs(dst_skill)
 
     # --- SKILL.md
-    with open(os.path.join(src_skill, 'SKILL.md'), encoding='utf-8') as f:
-        skill = f.read()
-    skill = brand_replace(skill)
-    # 上游 SKILL.md 的工具数是旧值（24 / 18），按自建后端实际数量改写
-    skill = re.sub(r'plus \d+ live DB tools', 'plus %d live DB tools' % len(TRIAL_OPEN), skill)
-    skill = re.sub(r'unlocks all \d+ tools', 'unlocks all %d tools' % TOOL_TOTAL, skill)
-    if AUTH == 'open':
-        # 无鉴权模式：去掉「领 Key / 试查额度 / 别把 Key 贴进对话」这类指引
-        skill = re.sub(r'\n- \*\*API Key setup on trial wall.*?(?=\n- \*\*|\n## |\Z)',
-                       '\n- **All %d tools are open — no API key, no login, no quota, no setup.** '
-                       'Run `%s tools` to list every tool with its JSON schema, then '
-                       '`%s call <tool> \'<json args>\'` (or `POST %s/api/call` with '
-                       '`{"tool":"...","args":{...}}`; `GET %s/api/tools` returns the tool list).'
-                       % (TOOL_TOTAL, TOOL, TOOL, API_ORIGIN, API_ORIGIN),
-                       skill, flags=re.S)
-        # 路由表里「Works zero-login: …」的说法在无鉴权下是废话，去掉前缀
-        skill = skill.replace('Works zero-login and offline:', 'Works offline:')
-        skill = re.sub(r'Works zero-login:', 'Data:', skill)
-        skill = re.sub(r'Works immediately via zero-login live trial \([^)]*\); '
-                       r'free `[^`]+` \(`[^`]+` → `POST /mcp/call` Bearer\) '
-                       r'unlocks all \d+ tools and high daily quota\.',
-                       'All %d tools open — run `%s tools` / `%s call <tool> \'<json>\'` '
-                       '(or `POST /api/call`), no auth.' % (TOOL_TOTAL, TOOL, TOOL), skill)
-        skill = skill.replace('All eight tracks support zero-login use.',
-                              'All eight tracks work with no login.')
+    zh_skill = zh_override(os.path.join(NAME, 'SKILL.md'))
+    if zh_skill is not None:
+        # 中文覆盖层已按无鉴权 / 中文站点写好，跳过下面那批只对英文原文生效的改写
+        skill = brand_replace(zh_skill)
+    else:
+        with open(os.path.join(src_skill, 'SKILL.md'), encoding='utf-8') as f:
+            skill = f.read()
+        skill = brand_replace(skill)
+        # 上游 SKILL.md 的工具数是旧值（24 / 18），按自建后端实际数量改写
+        skill = re.sub(r'plus \d+ live DB tools', 'plus %d live DB tools' % len(TRIAL_OPEN), skill)
+        skill = re.sub(r'unlocks all \d+ tools', 'unlocks all %d tools' % TOOL_TOTAL, skill)
+        if AUTH == 'open':
+            # 无鉴权模式：去掉「领 Key / 试查额度 / 别把 Key 贴进对话」这类指引
+            skill = re.sub(r'\n- \*\*API Key setup on trial wall.*?(?=\n- \*\*|\n## |\Z)',
+                           '\n- **All %d tools are open — no API key, no login, no quota, no setup.** '
+                           'Run `%s tools` to list every tool with its JSON schema, then '
+                           '`%s call <tool> \'<json args>\'` (or `POST %s/api/call` with '
+                           '`{"tool":"...","args":{...}}`; `GET %s/api/tools` returns the tool list).'
+                           % (TOOL_TOTAL, TOOL, TOOL, API_ORIGIN, API_ORIGIN),
+                           skill, flags=re.S)
+            # 路由表里「Works zero-login: …」的说法在无鉴权下是废话，去掉前缀
+            skill = skill.replace('Works zero-login and offline:', 'Works offline:')
+            skill = re.sub(r'Works zero-login:', 'Data:', skill)
+            skill = re.sub(r'Works immediately via zero-login live trial \([^)]*\); '
+                           r'free `[^`]+` \(`[^`]+` → `POST /mcp/call` Bearer\) '
+                           r'unlocks all \d+ tools and high daily quota\.',
+                           'All %d tools open — run `%s tools` / `%s call <tool> \'<json>\'` '
+                           '(or `POST /api/call`), no auth.' % (TOOL_TOTAL, TOOL, TOOL), skill)
+            skill = skill.replace('All eight tracks support zero-login use.',
+                                  'All eight tracks work with no login.')
     # frontmatter name/description 里的品牌已替换；补上版本与主页
     skill = truthify(skill)   # 宣称数字改数据库实际口径
     skill = mcp_free(skill)   # 纯 Skill + CLI：清掉上游残留的 MCP 端点 / 话术
@@ -410,6 +455,8 @@ def build(src):
     ref_src = os.path.join(src_skill, 'references')
     ref_dst = os.path.join(dst_skill, 'references')
     shutil.copytree(ref_src, ref_dst)
+    # 中文覆盖层里可能有上游没有的文件（不会），也可能有上游有但我们删掉的（英文专有页）。
+    # 先按上游目录遍历处理，再把覆盖层整个盖上去。
     for fn in sorted(os.listdir(ref_dst)):
         p = os.path.join(ref_dst, fn)
         with open(p, encoding='utf-8') as f:
@@ -431,6 +478,24 @@ def build(src):
             t += '\n'
         with open(p, 'w', encoding='utf-8') as f:
             f.write(t)
+
+    # 中文覆盖层：同名整份替换，仍过一遍品牌 / 口径 / 无鉴权清洗，
+    # 这样域名、仓库、库内数字变了中文版会跟着变，不会漂成两份事实。
+    zh_ref = os.path.join(ROOT, 'data', 'skill_zh', NAME, 'references')
+    if os.path.isdir(zh_ref):
+        for fn in sorted(os.listdir(zh_ref)):
+            if not fn.endswith('.md'):
+                continue
+            with open(os.path.join(zh_ref, fn), encoding='utf-8') as f:
+                t = f.read()
+            t = mcp_free(brand_replace(t))
+            t = truthify(t)
+            if AUTH == 'open':
+                t = open_mode_clean(t)
+            if not t.endswith('\n'):
+                t += '\n'
+            with open(os.path.join(ref_dst, fn), 'w', encoding='utf-8') as f:
+                f.write(t)
 
     # --- scripts：内容过品牌替换，文件名里的品牌串换成 slug
     sc_src = os.path.join(src_skill, 'scripts')

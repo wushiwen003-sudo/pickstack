@@ -22,10 +22,20 @@ clone 下来只有一个空的 data/health/。以前重建要按顺序手敲 8 �
   4. imp_plays          plays（读 data/raw/lib/plays_*.json）
   5. build_waves        赛道（必须最后跑：要从 apps 全量重算，且会覆盖 build_libs 写的 15 条）
   6. imp_self           自采库 6 张表
-  7. imp_md             榜单库 4 张表
-  8. build_notebooks    研究员笔记（必须最后：要从上面所有表取证据）
-  9. rebrand_data       品牌替换（必须最后：正文里的原站品牌要换成新品牌）
- 10. build_stats        真实口径 → data/health/real_stats.json
+  7. imp_self_apps      自采元数据并进 apps 主表（必须排在 imp_self 之后：读它建的表）
+  8. imp_md             榜单库 4 张表
+  9. gen_styles         自研 DESIGN.md 生成器（调 Workers AI；额度耗尽返回 2，不算失败）
+ 10. build_notebooks    研究员笔记（必须最后：要从上面所有表取证据）
+ 11. rebrand_data       品牌替换（必须最后：正文里的原站品牌要换成新品牌）
+ 12. build_stats        真实口径 → data/health/real_stats.json
+
+产物链（加 --site 才跑，产出 dist/ 而不是库）：
+  build_site → build_llms → build_indexes → build_pages
+  顺序同样是硬依赖：build_site 会清空 dist/，索引与详情页必须在它之后。
+
+同步线上（加 --d1 才跑）：sync_d1.py --apply
+  **必须在 rebrand_data 之后**。D1 里存的是已品牌化的正文，本机若还是原站文案，
+  灌进去会把线上品牌退回 STRINGERS（实测 brands.body 300 行有 501 处差异正是这个）。
 
 已知差异（8 行，全部是 icon）：
   * apps 7 行 / categories 1 行 —— raw 里这 7 个 App 的 icon 是 null，项目库的 icon
@@ -60,10 +70,22 @@ STEPS = [
     ('imp_plays', True, '打法 plays'),
     ('build_waves', True, '赛道 waves（从 apps 全量重算）'),
     ('imp_self', False, '自采库 6 张表（缺 data/raw/self/ 时跳过）'),
+    ('imp_self_apps', False, '自采元数据并进 apps 主表（apps 2923 → 3510）'),
     ('imp_md', False, '榜单库 4 张表（缺 data/raw/md/ 时跳过）'),
+    ('gen_styles', False, '自研 DESIGN.md 生成器（需 Workers AI 额度，已落盘的会跳过）'),
     ('build_notebooks', True, '研究员笔记 notebooks'),
     ('rebrand_data', True, '品牌替换（--apply）'),
     ('build_stats', True, '真实口径 → real_stats.json'),
+]
+
+# 建完库之后的产物链。**不在 STEPS 里** —— 它们产出的是 dist/（站点），不是库，
+# 而且有硬依赖顺序：build_site 会清空 dist/，所以索引与详情页必须在它之后跑。
+# 默认不跑（重建库不需要），加 --site 才跑。
+SITE_STEPS = [
+    ('build_site', '静态站主体（会清空 dist/）'),
+    ('build_llms', 'llms.txt / sitemap.xml（依赖 dist 实际内容）'),
+    ('build_indexes', '6 类机器索引（skill 承诺的 tsv / json / tar.gz）'),
+    ('build_pages', '逐条详情页（styles/ads/aso/brands/flows 990 个 md）'),
 ]
 
 # 每一步必须存在的底料。缺了就早失败，别跑到一半才炸。
@@ -74,10 +96,22 @@ NEEDS = {
     'build_libs': ['data/raw/lib'],
     'imp_plays': ['data/raw/lib/plays_index.json', 'data/raw/lib/plays_detail.json'],
     'imp_self': ['data/raw/self'],
+    'imp_self_apps': ['data/raw/self'],
     'imp_md': ['data/raw/md'],
     'fix_md_agent_note': ['data/raw/md/start.md'],
     'fix_md_tool_count': ['data/raw/md'],
 }
+
+# 需要额外命令行参数的步骤。
+EXTRA_ARGS = {
+    'rebrand_data': ('--apply',),
+    # gen_styles 不传 --limit：它会跳过已落盘的 slug，跑到额度耗尽为止。
+    # 额度用尽时返回 2，但那不算「重建失败」—— 库已经是对的，只是 styles 少几套。
+    'gen_styles': ('--jobs', '3'),
+}
+
+# 允许非零退出码的步骤（返回码含义见 EXTRA_ARGS 注释）。
+SOFT_FAIL = {'gen_styles': 2}
 
 # 可选步骤缺底料时跳过，其余步骤缺底料直接中止。
 OPTIONAL = {name for name, must, _ in STEPS if not must}
@@ -109,6 +143,10 @@ def run(step, extra=()):
 def main():
     ap = argparse.ArgumentParser(description='从 data/raw/ 重建整个数据库')
     ap.add_argument('--check', action='store_true', help='只检查底料，不重建')
+    ap.add_argument('--site', action='store_true',
+                    help='建完库后接着跑产物链（dist/ 站点 + 索引 + 详情页）')
+    ap.add_argument('--d1', action='store_true',
+                    help='建完库后把库同步到 Cloudflare D1（需已授权 cf）')
     args = ap.parse_args()
 
     missing_any = False
@@ -143,14 +181,31 @@ def main():
     for step, must, desc in STEPS:
         if step in OPTIONAL and check_needs(step):
             continue
-        extra = ('--apply',) if step == 'rebrand_data' else ()
-        rc = run(step, extra)
-        if rc != 0:
+        rc = run(step, EXTRA_ARGS.get(step, ()))
+        if rc != 0 and rc != SOFT_FAIL.get(step):
             print('\n[%s] 失败（退出码 %d），后续步骤依赖它，中止。'
                   % (step, rc), file=sys.stderr)
             return rc
+        if rc != 0:
+            print('[%s] 返回 %d（非致命）：%s' % (step, rc, desc))
 
     print('\n重建完成：%s (%.1f MB)' % (db, os.path.getsize(db) / 1024 / 1024))
+
+    if args.site:
+        # 硬依赖顺序不能乱：build_site 清空 dist/，索引与详情页必须在它之后。
+        for step, desc in SITE_STEPS:
+            rc = run(step)
+            if rc != 0:
+                print('\n[%s] 失败（退出码 %d）：%s' % (step, rc, desc),
+                      file=sys.stderr)
+                return rc
+
+    if args.d1:
+        rc = run('sync_d1', ('--apply',))
+        if rc != 0:
+            print('\n[sync_d1] 失败（退出码 %d）' % rc, file=sys.stderr)
+            return rc
+
     print('接下来可以跑：python3 scripts/health_check.py --no-snapshot')
     return 0
 

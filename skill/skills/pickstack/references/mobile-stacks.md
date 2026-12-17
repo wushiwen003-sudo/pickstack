@@ -1,32 +1,32 @@
-# Mobile Stack Notes (read ONLY the section(s) you need)
+# 移动端技术栈备注（只读你需要的那几节）
 
 ## SwiftUI (iOS 18–26)
 
-- **System chrome first**: Use native `NavigationStack`, `TabView`, `.sheet`, `.searchable`, and `.safeAreaInset(edge: .bottom)` for pinned primary actions (with matching scroll bottom padding). Let `DESIGN.md` tint the chrome rather than rebuilding brittle fake nav bars unless the style explicitly calls for custom chrome.
-- **Modern APIs**: Use `@Observable` (Observation framework), `ForegroundStyle`, semantic colors in `Theme.swift`, `monospacedDigit()` on live counters/prices/timers, and `SF Symbols` with consistent `.fontWeight` / `.symbolRenderingMode`.
-- **iOS 26 Liquid Glass**: System bars, toolbars, and sheets get Liquid Glass automatically — never stack fake CSS-style blur cards behind system chrome.
-- **No `GeometryReader` abuse**: Prefer `VStack`/`HStack`/`Grid`/`.containerRelativeFrame` over `GeometryReader` for everyday layout.
+- **系统外观优先**：使用原生 `NavigationStack`、`TabView`、`.sheet`、`.searchable`，以及 `.safeAreaInset(edge: .bottom)` 来固定主要操作（并配上相应的滚动底部留白）。让 `DESIGN.md` 去给系统外观上色，而不是重建脆弱的假导航栏 —— 除非风格明确要求自定义外观。
+- **现代 API**：使用 `@Observable`（Observation 框架）、`ForegroundStyle`、`Theme.swift` 里的语义色，在实时计数器/价格/计时器上用 `monospacedDigit()`，并让 `SF Symbols` 保持一致的 `.fontWeight` / `.symbolRenderingMode`。
+- **iOS 26 Liquid Glass**：系统栏、工具栏和 sheet 会自动获得 Liquid Glass —— 绝不要在系统外观之上再叠一层 CSS 风格的假模糊卡片。
+- **不要滥用 `GeometryReader`**：日常布局优先用 `VStack`/`HStack`/`Grid`/`.containerRelativeFrame`，而不是 `GeometryReader`。
 
 ## Expo / React Native (SDK 54–58)
 
-- **Version gate**: Always read `package.json` first and match the installed Expo / RN / Expo Router APIs instead of guessing or upgrading packages.
-- **Native feel, not web-in-a-wrapper**:
-  - Centralize colors, spacing, radii, and typography in `src/theme/tokens.ts` (use `StyleSheet.create`, avoid scattered inline hex styles).
-  - Safe areas: use `useSafeAreaInsets()` from `react-native-safe-area-context` (not deprecated core `SafeAreaView` or hard-coded notch heights).
-  - Navigation & chrome: prefer `expo-router` native stack / tabs (`expo-router/native-tabs` on SDK 58) and real native sheets/modals over `useState` fake overlays.
-  - Icons: `expo-symbols` (`SymbolView`) or `@expo/vector-icons` / `lucide-react-native` — one consistent stroke family across the app, never emoji.
-  - Press states: use `Pressable` with subtle opacity/scale/background feedback (no layout-shifting press jumps) and `hitSlop` so every tap target is ≥ 44×44pt.
-  - Numerals: use `fontVariant: ['tabular-nums']` on prices, timers, and counters; `fontFamily: 'ui-serif'` / `'ui-rounded'` on iOS where the style calls for serif/rounded display voice (with clean Android fallback).
-  - Hairlines: use `StyleSheet.hairlineWidth` for crisp 1px dividers rather than heavy `1` or `2` borders.
+- **版本闸门**：永远先读 `package.json`，按已安装的 Expo / RN / Expo Router API 来写，不要靠猜，也不要顺手升级依赖包。
+- **原生手感，而不是套壳网页**：
+  - 把颜色、间距、圆角和排版集中到 `src/theme/tokens.ts`（用 `StyleSheet.create`，避免零散的行内 hex 样式）。
+  - 安全区：使用 `react-native-safe-area-context` 的 `useSafeAreaInsets()`（不要用已废弃的核心 `SafeAreaView`，也不要写死刘海高度）。
+  - 导航与外观：优先用 `expo-router` 的原生 stack / tabs（SDK 58 上用 `expo-router/native-tabs`）以及真正的原生 sheet/modal，而不是 `useState` 假浮层。
+  - 图标：`expo-symbols`（`SymbolView`）或 `@expo/vector-icons` / `lucide-react-native` —— 全 App 统一一套描边风格，绝不用 emoji。
+  - 按压态：用 `Pressable` 配克制的透明度/缩放/背景反馈（不要有导致布局跳动的按压位移），并用 `hitSlop` 保证每个点击热区 ≥ 44×44pt。
+  - 数字：价格、计时器、计数器上用 `fontVariant: ['tabular-nums']`；在风格需要衬线/圆体展示气质时，iOS 上用 `fontFamily: 'ui-serif'` / `'ui-rounded'`（并给 Android 准备干净的降级字体）。
+  - 细线：用 `StyleSheet.hairlineWidth` 做清晰的 1px 分隔线，而不是厚重的 `1` 或 `2` 边框。
 
-## CJK Typography (Chinese / Japanese / Korean)
+## CJK 排版（中文 / 日文 / 韩文）
 
-- SF Rounded, SF Mono, compressed/expanded widths, and Latin display fonts do not contain CJK glyphs — Chinese falls back to PingFang SC.
-- Express the card's display voice through **numerals and Latin** where present, and translate the voice into CJK using **clear weight & size contrast** in PingFang SC (e.g. Heavy vs Regular, generous line-height, restrained letter spacing).
-- Never leave an orphan 1–2 CJK characters alone on the last line of a headline or subtitle — shorten the phrasing or split cleanly across lines. Keep titles ≤ 2 lines.
+- SF Rounded、SF Mono、压缩/加宽字宽，以及拉丁展示字体都不含 CJK 字形 —— 中文会回退到 PingFang SC。
+- 在有数字和拉丁字符的地方，用**数字与拉丁字母**来表达卡片的展示气质，并用 PingFang SC 里**清晰的字重与字号对比**把这份气质转译到 CJK（例如 Heavy 对 Regular、充裕的行高、克制的字距）。
+- 绝不要让标题或副标题的最后一行只剩 1–2 个孤零零的 CJK 字符 —— 缩短措辞或干净地跨行拆分。标题控制在 ≤ 2 行。
 
-## Paywall & Subscription Screens
+## 付费墙与订阅页
 
-- Wear the exact same `DESIGN.md` skin as the rest of the app (never drop a jarring forced-light template into a dark app).
-- Make the actual charged price the largest, clearest number; place trial terms and renewal cadence right next to the primary CTA; keep Close and Restore Purchases clearly visible.
-- Never fabricate ratings, user counts, or fake countdown timers.
+- 套用与 App 其余部分完全一致的 `DESIGN.md` 皮肤（绝不要往深色 App 里塞一个突兀的强制浅色模板）。
+- 让实际扣费的价格成为最大、最清晰的数字；把试用条款和续订周期紧挨着主 CTA 放置；让「关闭」和「恢复购买」清晰可见。
+- 绝不编造评分、用户数或假倒计时。

@@ -1,34 +1,34 @@
-# Mobile Craft Floor
+# 移动端手艺底线（Craft Floor）
 
-Read this silently before writing or editing UI code. Never announce or recite this checklist in your reply.
+在写或改 UI 代码之前静默读完这一份。绝不要在回复里宣布或复述这份检查清单。
 
-> **Precedence rule:** The user's explicit brief and the committed `DESIGN.md` always override the defaults below — except items explicitly marked **Hard ban**. Model laziness or habit never overrides anything here.
+> **优先级规则：** 用户明确的需求与已提交的 `DESIGN.md` 永远压过下面这些默认值 —— 明确标为**硬性禁令**的条目除外。模型的偷懒或习惯绝不能压过这里的任何一条。
 
-## Verify (mechanical craft checks)
+## 必须核对（机械的手艺检查）
 
-1. **Product over skin.** Layout follows the product's real structure (a list stays scannable, a form stays clear, a dashboard stays legible). Never drop real features or invent fake stats/badges just to make a screenshot look fuller.
-2. **Token discipline.** Pull every color, surface, radius, and type style from the centralized theme file derived from `DESIGN.md` — no ad-hoc hexes scattered across views. Support both light and dark coherently when the app supports both appearances.
-3. **Mobile boundaries.** Respect safe areas for headers, tab bars, bottom CTAs (`.safeAreaInset` / `useSafeAreaInsets`), and keyboard avoidance. Ensure scrollable content never hides behind pinned bars. Touch targets ≥ 44×44pt (iOS) / ≥ 48×48dp (Android). Text must never clip, overlap, or break mid-word.
-4. **Contrast & crisp icons.** Body and secondary text ≥ 4.5:1 contrast; large text and meaningful icons ≥ 3:1 (when `DESIGN.md` specifies exact muted/tertiary ink or accent colors, follow `DESIGN.md` for those roles unless it violates a Hard ban). Use one consistent vector icon family (SF Symbols / `expo-symbols` / Lucide) with uniform weight — **never use emoji as UI icons**.
-5. **Real states & copy restraint.** Include plausible realistic data (no "Lorem ipsum" or sterile round numbers), clear press feedback without layout jitter, and clean empty/loading states. Keep subtitles and captions crisp (prefer 1 line over 2) and drop redundant explanatory helper footers so typography and whitespace breathe.
+1. **产品优先于皮肤。** 布局要跟着产品的真实结构走（列表要能扫读，表单要清晰，仪表盘要易读）。绝不要为了让截图显得更满而砍掉真实功能或编造假的数字 / 徽章。
+2. **Token 纪律。** 每一个颜色、表面、圆角和字型都从由 `DESIGN.md` 派生的集中主题文件里取 —— 不要在各个视图里散落随手写的 hex 值。当 App 同时支持浅色与深色时，两套外观都要自洽。
+3. **移动端边界。** 尊重页头、标签栏、底部 CTA 的安全区（`.safeAreaInset` / `useSafeAreaInsets`）与键盘避让。确保可滚动内容绝不会被固定栏遮住。触控目标 ≥ 44×44pt（iOS）/ ≥ 48×48dp（Android）。文字绝不能被裁切、重叠或在词中间断开。
+4. **对比度与清晰图标。** 正文与次级文字对比度 ≥ 4.5:1；大号文字与有意义的图标 ≥ 3:1（当 `DESIGN.md` 对次要 / 三级墨色或强调色给了确切取值时，这些角色一律按 `DESIGN.md` 走，除非它违反了硬性禁令）。使用同一套矢量图标家族（SF Symbols / `expo-symbols` / Lucide）并保持线宽一致 —— **绝不要拿 emoji 当 UI 图标**。
+5. **真实状态与克制的文案。** 填入看起来可信的真实数据（不要 "Lorem ipsum" 或整齐的整数），有清晰的按压反馈且不引发布局抖动，空白态与加载态要干净。副标题与说明文字保持利落（能一行就不要两行），删掉多余的解释性底部小字，让排版和留白呼吸。
 
-## Refuse (AI-slop habits)
+## 必须拒掉（AI 味恶习）
 
-**Hard bans (never ship):**
-- Nested cards (cards inside cards).
-- White text smaller than 17pt on bright/saturated fills.
-- Decorative crown / diamond / sparkle clichés to signal "Pro / Premium".
-- Fake urgency countdowns, invented ratings/user counts, or hidden pricing on paywalls.
+**硬性禁令（绝不交付）：**
+- 卡片套卡片（卡片里再套卡片）。
+- 在明亮 / 高饱和填充色上用小于 17pt 的白色文字。
+- 用装饰性的皇冠 / 钻石 / 闪光陈词滥调来暗示「Pro / Premium」。
+- 付费墙上伪造的紧迫感倒计时、编造的评分 / 用户数，或把价格藏起来。
 
-**Lazy defaults (refuse unless the user brief or `DESIGN.md` explicitly calls for them):**
-- Generic blue→purple decorative gradients.
-- Putting a colored rounded-square icon tile on every single list row.
-- Repeating identical icon + title + subtitle SaaS cards as the whole mobile screen.
-- Decorative progress rings, sparklines, or "hero metric" boxes standing in for actual content.
-- Gradient text or frosted-glass blur slapped on as decoration.
-- Using one identical corner radius on every container, chip, and button.
-- A kicker/eyebrow micro-label stacked above every heading.
+**偷懒默认值（除非用户需求或 `DESIGN.md` 明确要求，否则一律拒掉）：**
+- 泛泛的蓝→紫装饰性渐变。
+- 给每一行列表项都套一个彩色圆角方形图标块。
+- 整屏都是一模一样的「图标 + 标题 + 副标题」SaaS 卡片。
+- 用装饰性的进度环、迷你走势图或「主指标」盒子来顶替真实内容。
+- 把渐变文字或毛玻璃模糊当装饰硬贴上去。
+- 所有容器、标签和按钮都用同一个圆角。
+- 每个标题上方都堆一行 kicker / eyebrow 小标签。
 
-## Compass
+## 指南针
 
-The floor guards craft; `DESIGN.md` owns taste. Once the mechanical checks are clean, **when torn between playing it safe and committing to the chosen `DESIGN.md`, commit to the style.**
+这条底线守的是手艺；`DESIGN.md` 才负责品味。机械检查全部过关之后，**当你在「稳妥起见」和「贯彻已选的 `DESIGN.md`」之间犹豫时，选后者。**

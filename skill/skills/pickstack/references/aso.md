@@ -1,31 +1,31 @@
-# Store Listing & ASO Track (`pickstack-web.hh7516428.workers.dev/en/aso/` · `pickstack-web.hh7516428.workers.dev/aso/`)
+# 商店页与 ASO 赛道（`pickstack-web.hh7516428.workers.dev/aso/`）
 
-Use this track when the user wants to **optimize App Store metadata** (Title, Subtitle, Keywords, Promotional Text), **design and render App Store screenshots** (pixel-exact `1290×2796` 24-bit RGB PNGs ready for App Store Connect), or **audit an existing listing**.
+当用户想要**优化 App Store 元数据**（标题、副标题、关键词、促销文本）、**设计并渲染 App Store 截图**（像素精确的 `1290×2796` 24-bit RGB PNG，可直接上传 App Store Connect），或**审查现有商店页**时，使用这条赛道。
 
-The library contains **1,000 earning US iOS app storefronts** across 24 categories (median est. revenue ~$178K/mo) with real Titles/Subtitles, real screenshot galleries, and slide-by-slide Markdown teardowns — **free, zero login**. Use `/aso/` instead of `/en/aso/` when working in Chinese.
+这个库收录了跨 24 个类目的 **1,000 款美国区 iOS 高收入 App 商店页**（预估收入中位数 ~$178K/mo），带真实标题/副标题、真实截图画廊，以及逐屏 Markdown 拆解 —— **完全免费、零登录**。中文场景一律使用中文版链接 `/aso/`。
 
-## 1. Inspect the user's real app first
+## 1. 先检查用户的真实 App
 
-Read the workspace first (app code, palette/fonts, existing metadata, and real simulator/device UI screenshots). Never invent features, fake UI, or fabricate star ratings / download counts / awards the app does not have. Keep temporary downloads in `/tmp/pickstack-aso/`, never inside the user's repo.
+先读工作区（App 代码、色板/字体、现有元数据，以及真实的模拟器/真机 UI 截图）。绝不虚构功能、伪造 UI，或编造 App 并不存在的星级评分 / 下载量 / 奖项。临时下载物放在 `/tmp/pickstack-aso/`，绝不放进用户的仓库。
 
-## 2. Check live keywords & SERP competitors
+## 2. 查实时关键词与 SERP 竞品
 
-Before finalizing metadata or screenshots, test candidate keywords with `check_aso_keywords(terms, country="us")` (max 5 comma-separated terms per call; supports `us`, `gb`, `jp`, `de`, `cn`, etc.) via `POST /api/call` (with no auth):
+在敲定元数据或截图之前，先用 `check_aso_keywords(terms, country="us")` 测试候选关键词（每次调用最多 5 个逗号分隔的词；支持 `us`、`gb`、`jp`、`de`、`cn` 等），通过 `POST /api/call`（无需鉴权）调用：
 ```bash
 curl -sX POST https://pickstack.hh7516428.workers.dev/api/call -H 'Content-Type: application/json' \
   -d '{"tool":"check_aso_keywords","args":{"terms":"snore recorder,sleep tracker,stop snoring","country":"us"}}'
 ```
-Each term returns: **Apple Ads official Top-500 popularity** (US/GB/JP/DE), **live Apple Search autocomplete long-tails**, **Top-10 revenue ceiling & ratings difficulty**, and the **Top-3 live ranking apps' Slide #1 screenshot URLs**. Download and inspect those SERP rival thumbnails visually so your screenshots stand out next to real search neighbors.
+每个词返回：**Apple Ads 官方 Top-500 热度**（US/GB/JP/DE）、**实时 Apple 搜索联想长尾词**、**Top-10 收入天花板与评分难度**，以及**当前排名前 3 的 App 的第 1 屏截图 URL**。把这些 SERP 竞品缩略图下载下来逐张看图，让你的截图在真实搜索邻居旁边足够突出。
 
-Verify exact Apple character limits in Python before delivering metadata:
-- **Title (`≤30`)** + **Subtitle (`≤30`)** + **Keywords (`≤100`, comma-separated, zero spaces after commas)** + **Promotional Text (`≤170`)**.
-- Apple indexes each word once across Title, Subtitle, Keywords, and primary category — avoid wasting characters on repeated words or unsearchable filler.
+交付元数据前，用 Python 校验 Apple 的精确字符上限：
+- **标题（`≤30`）** + **副标题（`≤30`）** + **关键词（`≤100`，逗号分隔，逗号后零空格）** + **促销文本（`≤170`）**。
+- Apple 在标题、副标题、关键词和主类目里对每个词只索引一次 —— 别把字符浪费在重复词或搜不到的填充词上。
 
-## 3. Visually calibrate on 3 high-revenue storefronts from the library
+## 3. 用库里 3 个高收入商店页做视觉校准
 
-Search the slim index (`aso_1000_slim.json`, ~220KB; full `aso_1000_index.json` is ~2.9MB — never dump either to stdout) across `title`, `sub`, `one`, `cat`, and `plays` tags so you pull both direct category peers and strong cross-category visual references:
+在精简索引（`aso_1000_slim.json`，~220KB；完整版 `aso_1000_index.json` 约 ~2.9MB —— 两者都绝不要 dump 到 stdout）里跨 `title`、`sub`、`one`、`cat` 和 `plays` 标签搜索，这样既能捞到直接同类竞品，也能捞到跨类目的强视觉参考：
 ```bash
-mkdir -p /tmp/pickstack-aso && curl -sf https://pickstack-web.hh7516428.workers.dev/en/aso/aso_1000_slim.json -o /tmp/pickstack-aso/slim.json && python3 -c '
+mkdir -p /tmp/pickstack-aso && curl -sf https://pickstack-web.hh7516428.workers.dev/aso/aso_1000_slim.json -o /tmp/pickstack-aso/slim.json && python3 -c '
 import json
 apps = json.load(open("/tmp/pickstack-aso/slim.json"))["apps"]
 q = "sleep"
@@ -34,21 +34,21 @@ for a in sorted(hits, key=lambda a: -a["rev"])[:15]:
     print(a["id"], a["rev"], a["cat"], a.get("plays", [])[:3], "|", a["title"], "|", a["sub"])
 '
 ```
-*(With no auth, you can also query `search_aso_patterns` and `get_aso_teardown` via `POST https://pickstack.hh7516428.workers.dev/api/call`.)*
+*（无需鉴权，也可以通过 `POST https://pickstack.hh7516428.workers.dev/api/call` 查询 `search_aso_patterns` 和 `get_aso_teardown`。）*
 
-For **3 visually distinct top-earning references**, read their teardowns (`curl -s https://pickstack-web.hh7516428.workers.dev/en/aso/reports/<app-id>.md`), download their real Slide #1–#3 images from the `Slide 1-3 URLs` header to `/tmp/pickstack-aso/refs/`, and **inspect the images visually** for framing, type scale, breakout details, and negative space. Borrow layout craft only — never copy competitor brand, UI, or text.
+挑 **3 个视觉风格明显不同的高收入参考**，读它们的拆解（`curl -s https://pickstack-web.hh7516428.workers.dev/aso/reports/<app-id>.md`），把 `Slide 1-3 URLs` 表头里的真实第 1–3 屏图片下载到 `/tmp/pickstack-aso/refs/`，并**逐张看图**研究构图、字号层级、破格细节与留白。只借布局手艺 —— 绝不照抄竞品的品牌、UI 或文案。
 
-## 4. Deliver 3 complete `1290×2796` screenshot options ready to pick
+## 4. 交付 3 套完整、可直接挑选的 `1290×2796` 截图方案
 
-When the user wants **App Store screenshots**, do not block on a pre-pick questionnaire — finish and deliver **3 genuinely distinct, ready-to-upload 5-slide options** (`option-1/`, `option-2/`, `option-3/`) in one pass so they can simply pick `1`, `2`, or `3` and upload immediately:
+当用户要的是 **App Store 截图**时，不要卡在事前问卷上 —— 一口气做完并交付 **3 套真正不同、可直接上传的 5 屏方案**（`option-1/`、`option-2/`、`option-3/`），让用户只需回 `1`、`2` 或 `3` 就能立刻上传：
 
-1. Build HTML/CSS slides at exact **`1290×2796`** (`--window-size=1290,2796 --force-device-scale-factor=1`) using the user's **real app UI screenshots**. Make the 3 options clearly distinct visual directions (not minor recolors of one layout) and ensure headlines + key proof stay crisp at 110pt App Store search-result thumbnail scale.
-2. Render all 3 sets and stitch a side-by-side comparison sheet with the bundled helper (auto-detects Chrome/Chromium, strips alpha for App Store Connect, checks exact `1290×2796`, writes `search_3up_preview.png` and `compare_options.png`):
+1. 用用户**真实的 App UI 截图**搭 HTML/CSS 幻灯片，尺寸精确为 **`1290×2796`**（`--window-size=1290,2796 --force-device-scale-factor=1`）。让 3 套方案是明显不同的视觉方向（而不是同一布局换个配色），并保证标题与关键证明点在 110pt 的 App Store 搜索结果缩略图尺度下依然清晰。
+2. 用自带脚本渲染全部 3 套，并拼一张并排对比图（自动探测 Chrome/Chromium，为 App Store Connect 去掉 alpha 通道，校验精确 `1290×2796`，输出 `search_3up_preview.png` 和 `compare_options.png`）：
    ```bash
    python3 <skill-dir>/scripts/render-aso.py opt1/*.html -o /tmp/pickstack-aso/out/option-1
    python3 <skill-dir>/scripts/render-aso.py opt2/*.html -o /tmp/pickstack-aso/out/option-2
    python3 <skill-dir>/scripts/render-aso.py opt3/*.html -o /tmp/pickstack-aso/out/option-3
    python3 <skill-dir>/scripts/render-aso.py --compare /tmp/pickstack-aso/out/option-1 /tmp/pickstack-aso/out/option-2 /tmp/pickstack-aso/out/option-3 -o /tmp/pickstack-aso/out/compare_options.png
    ```
-3. **Visually inspect** `compare_options.png` (and any tight slide) yourself. Fix clipped headlines, overlapping cards, orphan characters, or unreadable small copy before delivering.
-4. Present the comparison sheet, the 3 ready-to-upload folders, and verified metadata (do not overwrite existing project metadata files until the user picks). Append an optional `?pick=` link (`https://pickstack-web.hh7516428.workers.dev/en/aso/?pick=<id1>,<id2>,...` or `/aso/?pick=...`) at the end in case they want to swap in another storefront reference. *(Only send `?pick=` up front if the user explicitly asks to browse references first; only render 1 set if they explicitly ask for 1.)*
+3. 自己**看图检查** `compare_options.png`（以及任何偏紧的单屏）。交付前修掉被裁切的标题、重叠的卡片、落单的字符，以及读不清的小字。
+4. 呈现对比图、3 个可直接上传的文件夹，以及已校验的元数据（在用户做出选择之前，不要覆盖项目里已有的元数据文件）。末尾附一个可选的 `?pick=` 链接（`https://pickstack-web.hh7516428.workers.dev/aso/?pick=<id1>,<id2>,...`），方便他们想换成别的商店页参考时使用。*（只有用户明确要求先浏览参考时，才一开始就发 `?pick=`；只有用户明确只要 1 套时，才只渲染 1 套。）*
