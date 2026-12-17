@@ -57,13 +57,22 @@ UPSTREAM = 'https://stringers.io'
 UA = 'Mozilla/5.0 (pickstack-mirror)'
 # 单个文件超时。mp4 有 1.3 MB 的，给够。
 TIMEOUT = 60
+# Cloudflare 静态站单文件上限（cf deploy 超了会 "Asset too large" 整批失败）
+CF_MAX_ASSET = 25 * 1024 * 1024
 
-MV_RE = re.compile(r'https://stringers\.io/media/mv/(\d+)\.mp4')
-IMG_RE = re.compile(r'https://stringers\.io(/flows/img/[\w\-./]+\.jpg)')
+# 两种域名都要认：`--rewrite` 跑完之后库里已经是自家域名，只匹配原站的话
+# collect() 会返回空清单（实测「清单：0 个」），脚本就没法复跑校验了。
+_HOSTS = r'(?:https://stringers\.io|%s)' % re.escape(ORIGIN.rstrip('/'))
+IMG_RE = re.compile(_HOSTS + r'(/flows/img/[\w\-./]+\.jpg)')
+MV_RE = re.compile(_HOSTS + r'/media/mv/(\d+)\.mp4')
 
 
 def collect(con):
-    """返回 [(上游 URL, dist 相对路径, 类型)]。"""
+    """返回 [(上游 URL, dist 相对路径, 类型)]。
+
+    上游 URL 一律回落到原站 —— 库里已经改写成自家域名的行，素材仍然从原站取
+    （自家站是 dist/，还没部署上去）。
+    """
     items = []
     seen = set()
 
@@ -76,7 +85,7 @@ def collect(con):
         if rel in seen:
             continue
         seen.add(rel)
-        items.append((url.strip(), rel, 'jpg'))
+        items.append(('%s/%s' % (UPSTREAM, rel), rel, 'jpg'))
 
     # MP4 的 URL 只存在于 ads.report 的 HTML 注释里，没有独立列
     for (rep,) in con.execute(
@@ -182,6 +191,21 @@ def main():
         by[k] = by.get(k, 0) + 1
     print('清单：%d 个（%s）' % (len(items), '、'.join('%s %d' % kv for kv in sorted(by.items()))))
     print('已存在：%d，待下载：%d' % (len(items) - len(todo), len(todo)))
+
+    # Cloudflare 静态站单文件上限 25 MiB —— 超了 cf deploy 直接报
+    # "Asset too large" 整批失败（实测 33.7 MB 的 mp4 让部署 exit 1）。
+    # 这里先扫一遍，别等上传时才发现。
+    over = []
+    for _, rel, _ in items:
+        p = os.path.join(DIST, rel)
+        if os.path.exists(p) and os.path.getsize(p) > CF_MAX_ASSET:
+            over.append((rel, os.path.getsize(p)))
+    if over:
+        print('\n⚠️  %d 个文件超 Cloudflare 单文件上限（%.0f MiB），部署会失败：'
+              % (len(over), CF_MAX_ASSET / 1048576))
+        for rel, sz in over:
+            print('  ✗ %-44s %.1f MB' % (rel, sz / 1048576))
+        print('  用 ffmpeg 压到上限内（时长不变），或把该文件排除出 dist/。')
 
     if a.check:
         return 0
