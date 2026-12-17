@@ -65,6 +65,8 @@ CF_MAX_ASSET = 25 * 1024 * 1024
 _HOSTS = r'(?:https://stringers\.io|%s)' % re.escape(ORIGIN.rstrip('/'))
 IMG_RE = re.compile(_HOSTS + r'(/flows/img/[\w\-./]+\.jpg)')
 MV_RE = re.compile(_HOSTS + r'/media/mv/(\d+)\.mp4')
+# 详情页正文里的任意原站深链（mp4 / ads/reports / aso/reports …）
+ANY_URL_RE = re.compile(r'https://stringers\.io(/[\w\-./]+)')
 
 
 def collect(con):
@@ -133,10 +135,10 @@ def fetch(item, retries=2):
 def rewrite(con, apply):
     """把库里的原站素材 URL 换成自家域名。
 
-    只动「我们已经镜像到 dist/」的路径；没镜像成功的保持原样，
+    只动「我们已经镜像 / 已经产出到 dist/」的路径；没镜像成功的保持原样，
     免得换过去变成 404（比重回原站更糟）。
     """
-    n_img = n_mv = 0
+    n_img = n_mv = n_other = 0
     rows = con.execute(
         'SELECT slug, idx, url FROM flow_screens WHERE url IS NOT NULL').fetchall()
     for slug, idx, url in rows:
@@ -151,23 +153,35 @@ def rewrite(con, apply):
                         (ORIGIN.rstrip('/') + '/' + rel, slug, idx))
         n_img += 1
 
-    reps = con.execute(
-        'SELECT id, report FROM ads WHERE report IS NOT NULL').fetchall()
-    for ad_id, rep in reps:
-        def sub(m):
-            rel = 'media/mv/%s.mp4' % m.group(1)
-            if os.path.exists(os.path.join(DIST, rel)):
-                return ORIGIN.rstrip('/') + '/' + rel
-            return m.group(0)
-        new = MV_RE.sub(sub, rep)
-        if new != rep:
-            if apply:
-                con.execute('UPDATE ads SET report = ? WHERE id = ?', (new, ad_id))
-            n_mv += 1
+    # 详情页正文（ads.report / ad_plays.body / aso_patterns.body）里嵌着大量
+    # 原站深链：mp4、ads/reports/<id>.md、aso/reports/<app-id>.md。
+    # 这些我们都已经产出到 dist/，换域名才不会让 agent 去拉别人的站。
+    # 判据统一是「dist 里真有这个相对路径」—— 没有就原样保留。
+    def sub_any(m):
+        rel = m.group(1).lstrip('/')
+        if rel and os.path.exists(os.path.join(DIST, rel)):
+            return ORIGIN.rstrip('/') + '/' + rel
+        return m.group(0)
+
+    for table, pk, col in (('ads', 'id', 'report'),
+                           ('ad_plays', 'slug', 'body'),
+                           ('aso_patterns', 'slug', 'body')):
+        try:
+            recs = con.execute('SELECT %s, %s FROM %s WHERE %s IS NOT NULL'
+                               % (pk, col, table, col)).fetchall()
+        except sqlite3.OperationalError:
+            continue
+        for key, text in recs:
+            new = ANY_URL_RE.sub(sub_any, text or '')
+            if new != text:
+                if apply:
+                    con.execute('UPDATE %s SET %s = ? WHERE %s = ?'
+                                % (table, col, pk), (new, key))
+                n_other += 1
 
     if apply:
         con.commit()
-    return n_img, n_mv
+    return n_img, n_mv, n_other
 
 
 def main():
@@ -239,9 +253,9 @@ def main():
                 print('  ✗ %-46s %s' % (rel, st))
 
     if a.rewrite:
-        n_img, n_mv = rewrite(con, a.rewrite)
-        print('\nURL 改写：flow_screens %d 条、ads.report %d 条 → %s'
-              % (n_img, n_mv, ORIGIN))
+        n_img, n_mv, n_other = rewrite(con, a.rewrite)
+        print('\nURL 改写：flow_screens %d 条、详情页正文 %d 条 → %s'
+              % (n_img, n_other, ORIGIN))
     con.close()
     return 0
 
