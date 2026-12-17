@@ -21,7 +21,11 @@
    ```bash
    curl -fsS https://pickstack-web.hh7516428.workers.dev/styles/index.tsv -o /tmp/pickstack-index.tsv
    ```
-   *（列：`slug`、`tier`、`mode`、`variants`、`accent`、`skeleton`、`mood`、`material`、`typeface`、`reskin_fits`。`variants` 取值为 `light+dark`、`light` 或 `dark` —— 表示该 `DESIGN.md` 定义了哪些配色方案。每一行都是一套由 iOS 模拟器渲染的演示风格，带完整的数值化 `DESIGN.md` 卡片与 4 屏参考长图。行在 `S` / `A` / `B` 工艺档位内部是打乱的 —— 绝不要依赖行顺序。）*
+   *（列：`slug`、`tier`、`mode`、`variants`、`accent`、`skeleton`、`mood`、`material`、`typeface`、`reskin_fits`。`variants` 取值为 `light+dark`、`light` 或 `dark` —— 表示该 `DESIGN.md` 定义了哪些配色方案。每一行都是一套带完整数值化 `DESIGN.md` 卡片的风格；**本库不提供 4 屏参考长图**。行序无意义 —— 绝不要依赖行顺序。）*
+
+   **两列是派生值，别当权威数据用：**
+   - `tier` **一律是 `A`** —— 库里没有工艺档位评测数据（实测 361 套卡片的正文里没有任何 craft tier 字段）。所以「优先 S 与 A 档」在本库没有区分度，**按 `skeleton` / `mode` / `mood` / `material` 组合来保证多样性**，别指望靠 tier 排序。
+   - `skeleton` / `mood` / `material` / `reskin_fits` 是从卡片正文**关键词计数**推出来的启发式标签，不是人工标注。有疑问就以 `cards/<slug>.md` 正文为准。
 
 2. **把用户的 App 映射到 1–2 个 UI 布局骨架**（按视觉结构匹配，而不是按狭窄的行业关键词 —— 比如一套利落的睡眠或音乐风格，只要布局骨架合适，同样能把理财或习惯类 App 换肤得很出彩）：
    - `hero-metric` —— KPI 环 / 仪表 / 大数字主视觉 + 指标卡片
@@ -33,15 +37,10 @@
    - `playful-guide` —— 友好陪伴、游戏化教练、插画卡片
    - `data-console` —— 高密度多指标仪表盘、交易 / 分析 / 专业工具
 
-3. **目视检查 1–2 张匹配骨架的联络表（只要你能看图）：**
-   ```bash
-   curl -fsS https://pickstack-web.hh7516428.workers.dev/styles/sheets/<skeleton>.jpg -o /tmp/pickstack-sheet-<skeleton>.jpg
-   ```
-   打开下载的 1–2 张联络表（每张展示该骨架最多 20 个有代表性的 iOS 模拟器渲染首页，每块上都印着 `<slug>`，并已预先打乱以消除位置偏差 —— 每个骨架的完整池子在 `/tmp/pickstack-index.tsv` 里）。交叉核对 `/tmp/pickstack-index.tsv`，筛出 **10 套多样、高工艺的风格**，它们放在一起要确实适合这份需求：
-   - 优先 `S` 与 `A` 档；跳过 `native`（用户已有 `skip` 走原生默认）。
+3. **用 `/tmp/pickstack-index.tsv` 筛出 10 套风格**（本库没有骨架联络表图片，别去下载 `styles/sheets/` —— 该路径不存在，curl 会 404）：
+   用 `skeleton`、`mode`、`mood`、`material` 与 `reskin_fits` 这几列交叉筛选，让这 10 套放在一起确实适合这份需求（`tier` 无区分度，见上）：
    - **同时覆盖 `light` 与 `dark`**（除非用户明确只要一种模式），并混合情绪与材质 —— 绝不要返回 10 套近乎一样的克隆，在重做（Redesign）模式下也绝不要把 10 套全锁死在 App 当前的模式上。
    - 把你最强的 3 套有反差感的推荐放在前面（`#1` 最自然的高工艺契合、`#2` 强反差的另一模式备选、`#3` 大胆/出人意料的方向），其后是 7 套视觉上彼此拉开的高工艺候选（`#4–#10`）。
-   - *（如果你的运行环境无法看图，就跳过下载 `.jpg` 联络表，直接用 `/tmp/pickstack-index.tsv` 里的 `skeleton`、`tier`、`mode`、`mood`、`material` 与 `reskin_fits` 筛出 10 套风格。）*
 
 4. 发一条简洁的消息，把 **10 套风格视觉看板**和**完整风格库**放在最前面，接着用纯文本给出你的 Top 3 亮点：
    - 10 套风格看板：`https://pickstack-web.hh7516428.workers.dev/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>`
@@ -59,27 +58,23 @@
 
      回复 1 / 2 / 3，粘贴页面里的提示词（1 套风格或多套对比均可），发风格库里的任意 slug，或回复 `skip` 使用干净的原生默认。
      ```
-   - **单选或多选的后续处理：** 如果用户回发 1 套风格（或风格库里的任意 slug —— 小写加连字符，例如 `Oat Margin` → `oat-margin`），就在 Step 2 锁定它。如果用户选了多套风格来对比，就抓取每套被选风格的 `cards/<slug>.md` 与 `refs/<slug>.jpg`，并为每套生成视觉预览，让他们对比后挑一套锁定为 `DESIGN.md`。
+   - **单选或多选的后续处理：** 如果用户回发 1 套风格（或风格库里的任意 slug —— 小写加连字符，例如 `Oat Margin` → `oat-margin`），就在 Step 2 锁定它。如果用户选了多套风格来对比，就抓取每套被选风格的 `cards/<slug>.md`，并为每套生成视觉预览，让他们对比后挑一套锁定为 `DESIGN.md`。
 
 5. **无人值守 / 基准测试运行**（没有人能回复时）：给出 10 套风格的 `?pick=` URL + 完整风格库 URL + Top 3，自动选中 `#1`，并直接进入 Step 2。
 
-## Step 2 — 锁定 `DESIGN.md` + 查看 4 屏参考长图
+## Step 2 — 锁定 `DESIGN.md`
 
-卡片（`DESIGN.md`）是精确的数值规范，4 屏参考图则提供比例、密度与视觉权重的视觉校准。一旦锁定某套风格（`<slug>`）：
+卡片（`DESIGN.md`）是精确的数值规范，颜色 / 字号 / 圆角 / 间距全部以它为准。一旦锁定某套风格（`<slug>`）：
 
 1. 先把该风格的卡片抓到一个临时文件，这样 404 绝不会覆盖或删掉已有的 `DESIGN.md`：
    ```bash
    curl -fsS https://pickstack-web.hh7516428.workers.dev/styles/cards/<slug>.md -o /tmp/pickstack-card.md && mv /tmp/pickstack-card.md DESIGN.md || { rm -f /tmp/pickstack-card.md; echo "STYLE_NOT_FOUND"; }
    ```
    如果打印出 `STYLE_NOT_FOUND`，就向用户询问风格库里显示的准确 slug，而不是继续往下做。否则在写代码前完整读一遍 `DESIGN.md`。
-2. **查看 4 屏参考图（只要你能看图，默认都要做）：**
-   ```bash
-   curl -fsS https://pickstack-web.hh7516428.workers.dev/styles/refs/<slug>.jpg -o /tmp/pickstack-ref-<slug>.jpg
-   ```
-   写代码前打开并查看 `/tmp/pickstack-ref-<slug>.jpg`，以校准视觉权重、间距密度与组件比例。
-   - 精确的颜色、字号、圆角与间距始终来自 `DESIGN.md`，而不是靠目测图片。
-   - 图片里的题材、文案与品牌属于参考 App —— 绝不要照抄其内容。
-   - 如果你的运行环境无法看图，就优雅地跳过这一步；只靠 `DESIGN.md` 也已验证可用。
+2. **本库不提供 4 屏参考图**（`styles/refs/<slug>.jpg` 不存在，别去下载 —— 会 404）。视觉校准完全靠卡片本身：
+   - 精确的颜色、字号、圆角与间距**始终**来自 `DESIGN.md`，这是唯一权威来源。
+   - 卡片 `## 2. Color Palette & Roles` / `## 3. Typography Rules` / `## 4. Component Stylings` 三节已经给出可执行的数值；写代码前把这三节读完整，比看图更准。
+   - 需要看真实界面参考时，改用 `flows/` 库（166 款 App 的逐屏实录，每屏有全分辨率截图 URL）—— 那是实采素材，不是风格渲染图。
 3. 如果用户要求了任何定制（例如「把琥珀色强调色换成浓缩咖啡棕」），或者你解决了卡片与产品需求之间的冲突（例如加标签栏），就在 `DESIGN.md` 顶部、**紧跟 YAML front matter（`---`）之后**记录一小段 `## Project overrides` —— **用户的需求永远优先**。如果 App 确实需要表单、输入面板、标签栏或用户照片这些卡片未覆盖（或不鼓励）的内容，保留这些产品控件，并用卡片的表面、字体、间距与描边 token 来包装它们。
 4. 在写页面代码之前，先从 `DESIGN.md` 生成**一个集中的主题/tokens 文件**（`Theme.swift`、`src/theme/tokens.ts` 等）。
 

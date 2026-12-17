@@ -382,8 +382,12 @@ def build_ads_json(cur):
                       ensure_ascii=False, separators=(',', ':')), len(items)
 
 
-def build_aso_json(cur):
-    """1000 款商店页精简索引。顶层键必须是 `apps`（aso.md 的脚本按它取）。"""
+def build_aso_json(cur, full=False):
+    """1000 款商店页索引。顶层键必须是 `apps`（aso.md 的脚本按它取）。
+
+    slim 只带前 6 张截图（~1.6 MB，agent 检索用）；full 带全部截图
+    （aso.md 提到约 2.9 MB，agent 要逐屏看图时用）。
+    """
     items = []
     for r in cur.execute('SELECT * FROM aso_apps ORDER BY rev DESC'):
         try:
@@ -398,7 +402,8 @@ def build_aso_json(cur):
             'id': r['id'], 'title': r['title'], 'sub': r['sub'],
             'cat': r['cat'], 'dev': r['dev'], 'rev': r['rev'], 'dl': r['dl'],
             'age': r['age'], 'rat': r['rat'], 'ratn': r['ratn'],
-            'scnt': r['scnt'], 'ico': r['ico'], 'thumbs': thumbs[:6],
+            'scnt': r['scnt'], 'ico': r['ico'],
+            'thumbs': thumbs if full else thumbs[:6],
             'tone': r['tone'], 'one': r['one'], 'plays': plays,
         })
     return json.dumps({'total': len(items), 'apps': items},
@@ -470,6 +475,13 @@ def main():
     print('  aso/aso_1000_slim.json  %d 款' % n)
     if not args.check:
         write('aso/aso_1000_slim.json', js)
+
+    # aso.md 提到了「完整版 aso_1000_index.json 约 ~2.9MB」—— slim 只带前 6 张
+    # 截图，agent 想看全屏就得抓完整版。之前没产出这份，skill 那句话就是死链。
+    js, n = build_aso_json(cur, full=True)
+    print('  aso/aso_1000_index.json %d 款（完整版）' % n)
+    if not args.check:
+        write('aso/aso_1000_index.json', js)
 
     con.close()
     return 0

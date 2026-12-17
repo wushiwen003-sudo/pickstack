@@ -10,17 +10,16 @@ ad_plays.body / ads.report / aso_patterns.body / brands.body），只是从没�
   ads/plays/<play-id>.md       26 条创意打法（= ad_plays.body）
   ads/reports/<ad-id>.md      115 份逐帧拆解（= ads.report）
   aso/patterns/<slug>.md       22 条截图范式（= aso_patterns.body）
+  aso/reports/<app-id>.md    1000 款商店页拆解（从 aso_apps 实测字段拼，含 Slide 1-3 URLs）
   brands/md/<slug>.md         300 家品牌规范（= brands.body）
   flows/cards/<slug>.md       166 款 FLOW.md 事实表（从 flows + flow_screens 合成）
   skills/data/index.tsv       735 行（与 tar.gz 里那份同源，方便不下载包直接取）
 
 **刻意不产出**（库里没有源，生成出来就是编造）：
-  aso/reports/<app-id>.md     —— aso_apps 只有元数据与截图 URL，没有逐款拆解正文
   skills/reports/<slug>/      —— 743 条 report_url 全指向原站，正文我们没有
 
-图片 / 视频 / 交互页（flows/img、media/mv、motion/play、motion/posters、
-brands/refs-zh、styles/refs、styles/sheets）也不在这里产出：它们是二进制，
-需要单独镜像（见 scripts/mirror_assets.py）。
+图片 / 视频（flows/img、media/mv）由 scripts/mirror_assets.py 镜像；
+styles/refs、styles/sheets 原站自己就 404，没有可镜像的源，skill 文案已改为不提它们。
 
 用法：python3 scripts/build_pages.py [--check]
 """
@@ -102,11 +101,71 @@ def flow_card(cur, slug):
         btn = ' / '.join(str(x).replace('\n', ' ').replace('|', '\\|') for x in btns[:5])
         L.append('| %s | %s | %s | %s | %s | %s |' % (
             s['idx'], s['stage'] or '', title, txt, btn,
-            # 截图仍在原站（我们没有镜像这些 jpg），URL 原样保留而不是改成本站死链
+            # 截图 URL 由 mirror_assets.py --rewrite 统一换成本站域名；
+            # 没镜像到的行保持原站链接（原站可达，比本站 404 好）
             s['url'] or ''))
     if not screens:
         L.append('| — | （库里没有这一款的逐屏数据） | | | | |')
     L += ['']
+    return '\n'.join(L)
+
+
+# ------------------------------------------------------------------ aso 拆解页
+# aso.md 让 agent「读 3 个高收入参考的拆解」，并从 `Slide 1-3 URLs` 表头里取
+# 第 1–3 屏图片。之前判定「库里没有正文源」是错的：aso_apps 1000 行带
+# title/sub/one/plays/tone + raw.shots（1290×2796 全分辨率 Apple 直链），
+# 足够拼出一份不含任何编造的拆解页 —— 只是没有「逐屏文案」，那就只写有的。
+def aso_report(r):
+    raw = _j(r['raw'], {}) or {}
+    shots = raw.get('shots') or _j(r['thumbs'], [])
+    plays = _j(r['plays'], [])
+    vid = raw.get('vid')
+
+    def money(v):
+        return '$%s' % '{:,}'.format(int(v)) if v else '（未记录）'
+
+    L = ['# %s — 商店页拆解' % (r['title'] or r['id']), '']
+    L += [
+        '- App ID: `%s`' % r['id'],
+        '- 开发者: %s' % (r['dev'] or '（未记录）'),
+        '- 品类: %s' % (r['cat'] or ''),
+        '- 副标题: %s' % (r['sub'] or '（无）'),
+        '- 标题 / 副标题字符数: %s / %s（Apple 上限各 30）' % (r['tl'], r['sl']),
+        '- 预估月收入: %s' % money(r['rev']),
+        '- 预估累计下载: %s' % ('{:,}'.format(int(r['dl'])) if r['dl'] else '（未记录）'),
+        '- 评分: %s（%s 条）' % (r['rat'] if r['rat'] is not None else '—',
+                             '{:,}'.format(int(r['ratn'])) if r['ratn'] else '—'),
+        '- 上架天数: %s' % (r['age'] or '—'),
+        '- 截图数: %s' % (r['scnt'] or len(shots)),
+        '- 预览视频: %s' % ('有' if vid else '无'),
+        '- 视觉调性: %s' % (r['tone'] or '（未标注）'),
+        '- 命中的截图范式: %s' % (', '.join('`%s`' % p for p in plays) if plays else '（无）'),
+        '',
+    ]
+    if r['one']:
+        L += ['## 一句话洞察', '', r['one'].strip(), '']
+
+    # aso.md 明确要「Slide 1-3 URLs」表头 —— 表头必须逐字一致，agent 按它 grep
+    L += ['## Slide 1-3 URLs', '',
+          '| Slide | URL |', '|---|---|']
+    for i, u in enumerate(shots[:3], 1):
+        L.append('| %d | %s |' % (i, u))
+    if not shots:
+        L.append('| — | （库里没有这一款的截图 URL） |')
+    L += ['']
+
+    if len(shots) > 3:
+        L += ['## 全部截图', '', '| # | URL |', '|---|---|']
+        for i, u in enumerate(shots, 1):
+            L.append('| %d | %s |' % (i, u))
+        L += ['']
+
+    L += ['## 说明', '',
+          '- 本页由 `aso_apps` 表的实测字段拼成，不含任何编造内容。',
+          '- 库里有逐屏文案拆解的是 `aso/patterns/<slug>.md`（22 条截图范式），'
+          '本页只有元数据 + 截图直链。',
+          '- 截图是 Apple 官方 CDN 直链（`is*.mzstatic.com`），可直接下载。',
+          '']
     return '\n'.join(L)
 
 
@@ -148,9 +207,14 @@ def main():
     for r in cur.execute('SELECT id, report FROM ads WHERE report IS NOT NULL AND report<>""'):
         emit('ads/reports/%s.md' % r['id'], r['report'])
 
-    # aso：只有 22 条范式有正文（逐款拆解库里没有，见 docstring）
+    # aso：22 条范式有正文；逐款拆解页从 aso_apps 的实测字段拼（见 aso_report）
     for r in cur.execute('SELECT slug, body FROM aso_patterns WHERE body IS NOT NULL AND body<>""'):
         emit('aso/patterns/%s.md' % r['slug'], r['body'])
+
+    n_aso = 0
+    for r in cur.execute('SELECT * FROM aso_apps').fetchall():
+        emit('aso/reports/%s.md' % r['id'], aso_report(r))
+        n_aso += 1
 
     # brands
     for r in cur.execute('SELECT slug, body FROM brands WHERE body IS NOT NULL AND body<>""'):
@@ -171,7 +235,8 @@ def main():
           % (n_files, '（--check，未写盘）' if args.check else '%.1f KB' % (total / 1024)))
     print('  styles/cards/     %d' % len(os.listdir(os.path.join(DIST, 'styles', 'cards')))
           if os.path.isdir(os.path.join(DIST, 'styles', 'cards')) else '  styles/cards/     0')
-    for d in ('ads/plays', 'ads/reports', 'aso/patterns', 'brands/md', 'flows/cards'):
+    for d in ('ads/plays', 'ads/reports', 'aso/patterns', 'aso/reports',
+              'brands/md', 'flows/cards'):
         p = os.path.join(DIST, *d.split('/'))
         print('  %-18s %d' % (d + '/', len(os.listdir(p)) if os.path.isdir(p) else 0))
     return 0

@@ -2,7 +2,11 @@
 
 当用户想要**优化 App Store 元数据**（标题、副标题、关键词、促销文本）、**设计并渲染 App Store 截图**（像素精确的 `1290×2796` 24-bit RGB PNG，可直接上传 App Store Connect），或**审查现有商店页**时，使用这条赛道。
 
-这个库收录了跨 24 个类目的 **1,000 款美国区 iOS 高收入 App 商店页**（预估收入中位数 ~$178K/mo），带真实标题/副标题、真实截图画廊，以及逐屏 Markdown 拆解 —— **完全免费、零登录**。中文场景一律使用中文版链接 `/aso/`。
+这个库收录了跨 24 个类目的 **1,000 款美国区 iOS 高收入 App 商店页**（预估收入中位数 ~$178K/mo），带真实标题/副标题、真实截图画廊与每款的商店页拆解 —— **完全免费、零登录**。中文场景一律使用中文版链接 `/aso/`。
+
+拆解页有两种，别混：
+- `aso/reports/<app-id>.md`（1,000 份）—— 每款商店页的**实测档案**：标题/副标题字符数、收入、评分、上架天数、视觉调性、命中的截图范式，以及 `## Slide 1-3 URLs` 表里的 **1290×2796 全分辨率 Apple 直链**。没有逐屏文案解读。
+- `aso/patterns/<slug>.md`（22 份）—— 跨 App 提炼的**截图范式正文**，讲的是手法为什么有效。
 
 ## 1. 先检查用户的真实 App
 
@@ -23,7 +27,7 @@ curl -sX POST https://pickstack.hh7516428.workers.dev/api/call -H 'Content-Type:
 
 ## 3. 用库里 3 个高收入商店页做视觉校准
 
-在精简索引（`aso_1000_slim.json`，~220KB；完整版 `aso_1000_index.json` 约 ~2.9MB —— 两者都绝不要 dump 到 stdout）里跨 `title`、`sub`、`one`、`cat` 和 `plays` 标签搜索，这样既能捞到直接同类竞品，也能捞到跨类目的强视觉参考：
+在精简索引（`aso_1000_slim.json`，约 1.6 MB，每款带前 6 张截图；完整版 `aso_1000_index.json` 约 1.8 MB，含每款全量截图 —— 两者都绝不要 dump 到 stdout）里跨 `title`、`sub`、`one`、`cat` 和 `plays` 标签搜索，这样既能捞到直接同类竞品，也能捞到跨类目的强视觉参考：
 ```bash
 mkdir -p /tmp/pickstack-aso && curl -sf https://pickstack-web.hh7516428.workers.dev/aso/aso_1000_slim.json -o /tmp/pickstack-aso/slim.json && python3 -c '
 import json
@@ -36,7 +40,9 @@ for a in sorted(hits, key=lambda a: -a["rev"])[:15]:
 ```
 *（无需鉴权，也可以通过 `POST https://pickstack.hh7516428.workers.dev/api/call` 查询 `search_aso_patterns` 和 `get_aso_teardown`。）*
 
-挑 **3 个视觉风格明显不同的高收入参考**，读它们的拆解（`curl -s https://pickstack-web.hh7516428.workers.dev/aso/reports/<app-id>.md`），把 `Slide 1-3 URLs` 表头里的真实第 1–3 屏图片下载到 `/tmp/pickstack-aso/refs/`，并**逐张看图**研究构图、字号层级、破格细节与留白。只借布局手艺 —— 绝不照抄竞品的品牌、UI 或文案。
+挑 **3 个视觉风格明显不同的高收入参考**，读它们的拆解（`curl -sf https://pickstack-web.hh7516428.workers.dev/aso/reports/<app-id>.md -o /tmp/pickstack-aso/<app-id>.md`），从 `## Slide 1-3 URLs` 表里取出真实第 1–3 屏的 1290×2796 直链，下载到 `/tmp/pickstack-aso/refs/`，并**逐张看图**研究构图、字号层级、破格细节与留白。只借布局手艺 —— 绝不照抄竞品的品牌、UI 或文案。
+
+想看**全部**截图（不只前 3 屏）就抓完整版索引 `aso/aso_1000_index.json`（约 1.8 MB，含每款全量截图 URL）；`aso_1000_slim.json`（约 1.6 MB）只带前 6 张，适合检索。两者都绝不要 dump 到 stdout。
 
 ## 4. 交付 3 套完整、可直接挑选的 `1290×2796` 截图方案
 
